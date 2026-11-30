@@ -14,7 +14,7 @@ final class PortalPageRoutingTest extends CIUnitTestCase
     {
         $this->assertSame(['username'], config('Auth')->validFields);
         $this->assertSame('portal_auth', config('Auth')->sessionConfig['field']);
-        $this->assertFalse(config('Auth')->sessionConfig['allowRemembering']);
+        $this->assertTrue(config('Auth')->sessionConfig['allowRemembering']);
         $this->assertFalse(config('Auth')->allowRegistration);
         $this->assertFalse(config('Auth')->allowMagicLinkLogins);
     }

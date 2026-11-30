@@ -225,6 +225,51 @@ select {
   border-radius: 8px;
   outline: none;
 }
+.password-field {
+  position: relative;
+  display: block;
+}
+.password-field input {
+  padding-right: 44px;
+}
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 7px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  padding: 6px;
+  place-items: center;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.password-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+.remember-option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.remember-option input[type="checkbox"] {
+  width: 17px;
+  min-height: 17px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--green);
+  box-shadow: none;
+}
 input:focus,
 select:focus {
   border-color: var(--green);
@@ -499,10 +544,10 @@ td {
   --muted: #5f6b78;
   --line: #16243a;
   --paper: #fffef8;
-  --canvas: #eceadf;
-  --green: #176b50;
-  --green-dark: #0f503b;
-  --green-soft: #d7eadf;
+  --canvas: #edf3ef;
+  --green: #0d6c70;
+  --green-dark: #09545a;
+  --green-soft: #d9ece8;
   --yellow: #f3c74f;
   --red: #a43d35;
   --shadow: 5px 5px 0 #16243a;

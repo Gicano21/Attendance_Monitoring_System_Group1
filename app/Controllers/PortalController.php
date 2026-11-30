@@ -106,7 +106,10 @@ abstract class PortalController extends BaseController
 
         $id = (int) $account[$role === 'admin' ? 'admin_id' : ($role === 'student' ? 'student_id' : 'instructor_id')];
         $username = (new PortalIdentityService())->usernameFor($role, $id);
-        $result = auth()->attempt(['username' => $username, 'password' => $password]);
+        $authenticator = auth('session');
+        $result = $authenticator
+            ->remember((bool) $this->request->getPost('remember'))
+            ->attempt(['username' => $username, 'password' => $password]);
         $user = auth()->user();
         if (!$result->isOK() || $user === null || !$user->inGroup($role)) {
             if ($user !== null) {
@@ -157,6 +160,8 @@ abstract class PortalController extends BaseController
         } elseif ($page === 'attendance') {
             $data['records'] = $this->attendanceRecords($role, $userId);
             if ($role === 'instructor') {
+                $data['recordsTitle'] = 'Your students\' attendance';
+                $data['recordsDescription'] = 'Student scans are limited to students enrolled in your scheduled program and course. Your own scans are included.';
                 $data['rows'] = db_connect()->table('attendance_schedules s')
                     ->select('s.*, p.program_acronym, c.course_acronym')
                     ->join('faculty f', 'f.faculty_id = s.faculty_id')
@@ -765,14 +770,35 @@ abstract class PortalController extends BaseController
     private function attendanceRecords(?string $role = null, ?int $id = null): array
     {
         $builder = db_connect()->table('attendance_records r')
-            ->select('r.*, s.schedule_date, p.program_acronym, c.course_acronym')
+            ->distinct()
+            ->select('r.*, s.schedule_date, p.program_acronym, c.course_acronym, st.first_name AS student_first_name, st.last_name AS student_last_name')
             ->join('attendance_schedules s', 's.schedule_id = r.schedule_id')
             ->join('programs p', 'p.program_id = s.program_id')
             ->join('courses c', 'c.course_id = s.course_id')
+            ->join('faculty f', 'f.faculty_id = s.faculty_id', 'left')
+            ->join('enrolments e', 'e.student_id = r.participant_id AND e.program_id = s.program_id', 'left')
+            ->join(
+                'courses_assignment ca',
+                "ca.assigned_course_id = e.assigned_course_id AND ca.course_id = s.course_id AND ca.role = 'student'",
+                'left'
+            )
+            ->join('students st', "st.student_id = r.participant_id AND r.participant_role = 'student'", 'left')
             ->orderBy('r.scanned_at', 'DESC')
             ->limit(100);
 
-        if ($role !== null && $id !== null) {
+        if ($role === 'instructor' && $id !== null) {
+            $builder->groupStart()
+                ->groupStart()
+                    ->where('r.participant_role', 'instructor')
+                    ->where('r.participant_id', $id)
+                ->groupEnd()
+                ->orGroupStart()
+                    ->where('r.participant_role', 'student')
+                    ->where('f.instructor_id', $id)
+                    ->where('ca.assigned_course_id IS NOT NULL', null, false)
+                ->groupEnd()
+            ->groupEnd();
+        } elseif ($role !== null && $id !== null) {
             $builder->where('r.participant_role', $role)->where('r.participant_id', $id);
         }
         return $builder->get()->getResultArray();

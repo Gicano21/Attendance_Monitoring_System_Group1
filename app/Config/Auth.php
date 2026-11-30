@@ -209,7 +209,7 @@ class Auth extends ShieldAuth
      */
     public array $sessionConfig = [
         'field'              => 'portal_auth',
-        'allowRemembering'   => false,
+        'allowRemembering'   => true,
         'rememberCookieName' => 'remember',
         'rememberLength'     => 30 * DAY,
     ];

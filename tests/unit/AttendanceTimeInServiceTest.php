@@ -1,15 +1,13 @@
 <?php
 
-use App\Commands\AutoCloseAttendance;
+use App\Services\AttendanceTimeInService;
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Test\CIUnitTestCase;
-
-require_once APPPATH . 'Commands' . DIRECTORY_SEPARATOR . 'AutoCloseAttendance.php';
 
 /**
  * @internal
  */
-final class AutoCloseAttendanceCommandTest extends CIUnitTestCase
+final class AttendanceTimeInServiceTest extends CIUnitTestCase
 {
     private BaseConnection $portalDb;
 
@@ -22,10 +20,12 @@ final class AutoCloseAttendanceCommandTest extends CIUnitTestCase
         $this->createTable('students', [
             'student_id' => ['type' => 'INT', 'constraint' => 10],
             'in_campus' => ['type' => 'BOOLEAN'],
+            'deleted_at' => ['type' => 'DATETIME', 'null' => true],
         ], 'student_id');
         $this->createTable('instructors', [
             'instructor_id' => ['type' => 'INT', 'constraint' => 10],
             'in_campus' => ['type' => 'BOOLEAN'],
+            'deleted_at' => ['type' => 'DATETIME', 'null' => true],
         ], 'instructor_id');
         $this->createTable('faculty', [
             'faculty_id' => ['type' => 'INT', 'constraint' => 10],
@@ -61,29 +61,29 @@ final class AutoCloseAttendanceCommandTest extends CIUnitTestCase
             'direction' => ['type' => 'VARCHAR', 'constraint' => 3],
             'scanned_at' => ['type' => 'DATETIME'],
         ], 'attendance_record_id');
-    }
 
-    protected function tearDown(): void
-    {
-        $this->dropTables();
-        parent::tearDown();
-    }
-
-    public function testCommandClosesAttendanceForARecurringWeekdayAfterItsEndTime(): void
-    {
-        $this->portalDb->table('students')->insert(['student_id' => 1, 'in_campus' => true]);
-        $this->portalDb->table('instructors')->insert(['instructor_id' => 1, 'in_campus' => false]);
-        $this->portalDb->table('faculty')->insert(['faculty_id' => 1, 'instructor_id' => 1]);
+        $this->portalDb->table('students')->insert([
+            'student_id' => 1,
+            'in_campus' => true,
+        ]);
+        $this->portalDb->table('instructors')->insert([
+            'instructor_id' => 1,
+            'in_campus' => true,
+        ]);
+        $this->portalDb->table('faculty')->insert([
+            'faculty_id' => 1,
+            'instructor_id' => 1,
+        ]);
         $this->portalDb->table('attendance_schedules')->insert([
             'schedule_id' => 1,
             'faculty_id' => 1,
             'program_id' => 1,
             'course_id' => 1,
-            'schedule_date' => date('Y-m-d', strtotime('-7 days')),
-            'day_of_week' => (int) date('N'),
-            'starts_at' => '00:00:00',
-            'ends_at' => '00:00:00',
-            'created_at' => date('Y-m-d H:i:s'),
+            'schedule_date' => '2026-03-02',
+            'day_of_week' => 1,
+            'starts_at' => '09:00:00',
+            'ends_at' => '10:00:00',
+            'created_at' => '2026-03-01 08:00:00',
         ]);
         $this->portalDb->table('enrolments')->insert([
             'enrolment_id' => 1,
@@ -96,21 +96,62 @@ final class AutoCloseAttendanceCommandTest extends CIUnitTestCase
             'course_id' => 1,
             'role' => 'student',
         ]);
-        $this->portalDb->table('attendance_records')->insert([
-            'participant_role' => 'student',
-            'participant_id' => 1,
-            'schedule_id' => 1,
-            'direction' => 'IN',
-            'scanned_at' => date('Y-m-d H:i:s'),
-        ]);
+    }
 
-        (new ReflectionClass(AutoCloseAttendance::class))
-            ->newInstanceWithoutConstructor()
-            ->run([]);
+    protected function tearDown(): void
+    {
+        $this->dropTables();
+        parent::tearDown();
+    }
 
-        $student = $this->portalDb->table('students')->where('student_id', 1)->get()->getRowArray();
-        $this->assertSame(0, (int) $student['in_campus']);
-        $this->assertSame(1, $this->portalDb->table('attendance_records')->where('direction', 'OUT')->countAllResults());
+    public function testRecordsOneTimeInForStudentsAndInstructorsOnCampus(): void
+    {
+        $timeIn = new AttendanceTimeInService($this->portalDb);
+        $at = new DateTimeImmutable('2026-03-02 09:30:00');
+
+        $this->assertSame(2, $timeIn->recordCampusParticipants($at));
+        $this->assertSame(0, $timeIn->recordCampusParticipants($at));
+        $this->assertSame(2, $this->portalDb->table('attendance_records')->countAllResults());
+        $this->assertSame(
+            0,
+            $this->portalDb->table('attendance_records')->where('direction', 'OUT')->countAllResults()
+        );
+        $this->assertSame(
+            2,
+            $this->portalDb->table('attendance_records')->where('direction', 'IN')->countAllResults()
+        );
+        $this->assertSame(
+            1,
+            (int) $this->portalDb->table('students')->where('student_id', 1)->get()->getRowArray()['in_campus']
+        );
+        $this->assertSame(
+            1,
+            (int) $this->portalDb->table('instructors')->where('instructor_id', 1)->get()->getRowArray()['in_campus']
+        );
+    }
+
+    public function testCampusParticipantIsTimedInWhenScheduleBecomesActive(): void
+    {
+        $timeIn = new AttendanceTimeInService($this->portalDb);
+
+        $this->assertSame(
+            0,
+            $timeIn->recordActiveForParticipant('student', 1, new DateTimeImmutable('2026-03-02 08:59:00'))
+        );
+        $this->assertSame(
+            1,
+            $timeIn->recordActiveForParticipant('student', 1, new DateTimeImmutable('2026-03-02 09:00:00'))
+        );
+        $this->assertSame(
+            1,
+            $timeIn->recordActiveForParticipant('instructor', 1, new DateTimeImmutable('2026-03-02 09:00:00'))
+        );
+        $this->assertSame(
+            2,
+            $this->portalDb->table('attendance_records')
+                ->where('direction', 'IN')
+                ->countAllResults()
+        );
     }
 
     private function createTable(string $name, array $fields, string $primaryKey): void
@@ -124,7 +165,15 @@ final class AutoCloseAttendanceCommandTest extends CIUnitTestCase
     private function dropTables(): void
     {
         $forge = \Config\Database::forge('tests');
-        foreach (['attendance_records', 'courses_assignment', 'enrolments', 'attendance_schedules', 'faculty', 'instructors', 'students'] as $table) {
+        foreach ([
+            'attendance_records',
+            'courses_assignment',
+            'enrolments',
+            'attendance_schedules',
+            'faculty',
+            'instructors',
+            'students',
+        ] as $table) {
             $forge->dropTable($table, true);
         }
     }

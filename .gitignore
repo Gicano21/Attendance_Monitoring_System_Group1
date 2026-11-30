@@ -63,6 +63,9 @@ Vagrantfile
 /writable/debugbar/*
 !/writable/debugbar/index.html
 
+/writable/attendance-auto-time-in.lock
+/writable/attendance-auto-time-in.last-check
+
 php_errors.log
 
 #-------------------------

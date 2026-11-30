@@ -4,7 +4,6 @@ use CodeIgniter\Router\RouteCollection;
 
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index', ['as' => 'login']);
-$routes->get('/test', 'Home::test');
 
 $routes->get('student', 'StudentLogin::index', ['filter' => 'auth-rates']);
 $routes->post('student/login', 'StudentLogin::authenticate', ['filter' => 'auth-rates']);
@@ -60,3 +59,7 @@ $routes->group('student', ['filter' => 'group:student'], static function (RouteC
     $routes->get('change-authentication', 'StudentAuthentication::index');
     $routes->post('change-authentication', 'StudentAuthentication::update');
 });
+
+$routes->options('ESP32EndPoint', 'ESP32Endpoint::preflight', ['filter' => 'cors']);
+$routes->post('ESP32EndPoint', 'ESP32Endpoint::qrCode', ['filter' => 'cors']);//This endpoint will receive a json id and role [student, instructor].
+$routes->get('tasks/attendance-monitor', 'AttendanceMonitor::run');

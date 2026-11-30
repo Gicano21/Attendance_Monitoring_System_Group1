@@ -2,12 +2,15 @@
 
 namespace App\Controllers;
 
+use App\Services\AttendanceMonitorService;
+use App\Services\AttendanceTimeInService;
 use CodeIgniter\Controller;
 use CodeIgniter\HTTP\CLIRequest;
 use CodeIgniter\HTTP\IncomingRequest;
 use CodeIgniter\HTTP\RequestInterface;
 use CodeIgniter\HTTP\ResponseInterface;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * BaseController provides a convenient place for loading components
@@ -45,5 +48,35 @@ abstract class BaseController extends Controller
 
         // Preload any models, libraries, etc, here.
         // $this->session = service('session');
+
+        $path = '/' . trim($request->getUri()->getPath(), '/');
+        if (
+            ENVIRONMENT === 'testing'
+            || $request instanceof CLIRequest
+            || strtolower($request->getMethod()) !== 'get'
+            || str_ends_with($path, '/tasks/attendance-monitor')
+        ) {
+            return;
+        }
+
+        try {
+            if (!AttendanceMonitorService::isCheckDue()) {
+                return;
+            }
+
+            $recorded = (new AttendanceMonitorService(
+                new AttendanceTimeInService(db_connect())
+            ))->runIfDue();
+
+            if ($recorded !== null && $recorded > 0) {
+                log_message('info', 'Attendance monitor recorded {count} time-in(s).', [
+                    'count' => $recorded,
+                ]);
+            }
+        } catch (RuntimeException $exception) {
+            log_message('error', 'Opportunistic attendance monitor failed: {message}', [
+                'message' => $exception->getMessage(),
+            ]);
+        }
     }
 }

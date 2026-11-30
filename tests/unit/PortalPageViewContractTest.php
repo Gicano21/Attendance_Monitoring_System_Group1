@@ -96,6 +96,20 @@ final class PortalPageViewContractTest extends CIUnitTestCase
                     'course_acronym' => 'TST101',
                 ]];
             }
+            if ($role === 'instructor' && $page === 'attendance') {
+                $data['recordsTitle'] = 'Your students\' attendance';
+                $data['recordsDescription'] = 'Student scans are limited to students enrolled in your scheduled program and course. Your own scans are included.';
+                $data['records'] = [[
+                    'participant_role' => 'student',
+                    'participant_id' => 9,
+                    'student_first_name' => 'Student',
+                    'student_last_name' => 'Example',
+                    'program_acronym' => 'TEST',
+                    'course_acronym' => 'TST101',
+                    'direction' => 'IN',
+                    'scanned_at' => '2026-12-01 09:00:00',
+                ]];
+            }
 
             $html = view($view, $data);
             $this->assertIsString($html);
@@ -118,6 +132,11 @@ final class PortalPageViewContractTest extends CIUnitTestCase
                     $this->assertStringContainsString('>' . $day . '</option>', $html);
                 }
                 $this->assertStringNotContainsString('Class date', $html);
+            }
+            if ($role === 'instructor' && $page === 'attendance') {
+                $this->assertStringContainsString('Your students\' attendance', $html);
+                $this->assertStringContainsString('Student Example', $html);
+                $this->assertStringNotContainsString('Student #9', $html);
             }
         }
     }

@@ -11,6 +11,10 @@
         <label>Password
             <input name="password" type="password" required autocomplete="current-password">
         </label>
+        <label class="remember-option">
+            <input name="remember" type="checkbox" value="1" <?= old('remember') ? 'checked' : '' ?>>
+            <span>Remember me</span>
+        </label>
         <button class="button button-primary" type="submit">Sign in</button>
     </form>
 </section>

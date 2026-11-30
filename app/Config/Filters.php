@@ -78,7 +78,11 @@ class Filters extends BaseFilters
      */
     public array $globals = [
         'before' => [
-            'csrf' => [],
+            'csrf' => [
+                'except' => [
+                    'ESP32EndPoint',
+                ],
+            ],
         ],
         'after' => [
             // 'honeypot',
