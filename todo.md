@@ -1,4 +1,6 @@
-Skip the line with [checked] tag and do the non-[checked] line without overcomplicating the instructions.
+1, skip the [checked] line.
+2, do the non-checked line after that you may check it.
+3, make a suggestion here at the buttom.
 
 [checked] In Database migration student gender should be Enum constraints is ["Male", "Female"].
 [checked] In admin enrolled students the students can have multiple course assignments while only having one program.
@@ -15,3 +17,7 @@ Skip the line with [checked] tag and do the non-[checked] line without overcompl
 [checked] Fix verified attendance timezone mismatch by setting the application timezone to Asia/Manila, matching campus/MySQL time. Verify student and instructor QR scans and the minute attendance command against an active local schedule.
 
 [checked] Verify early-arrival attendance monitoring by marking an enrolled student on campus before creating a schedule that activates shortly afterward, then confirm the running monitor records one IN time-in without duplicates.
+
+[checked] Security feature,Anti-brute force lock 30 seconds after 5 failed logins, then allow 3 tries after each cooldown.
+
+Suggestion: Add automated login-rate-limit tests that simulate 5 failures, verify the 30-second lock, then verify 3 failures trigger the next lock.

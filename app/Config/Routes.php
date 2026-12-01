@@ -5,13 +5,13 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 $routes->get('/', 'Home::index', ['as' => 'login']);
 
-$routes->get('student', 'StudentLogin::index', ['filter' => 'auth-rates']);
-$routes->post('student/login', 'StudentLogin::authenticate', ['filter' => 'auth-rates']);
-$routes->get('instructor', 'InstructorLogin::index', ['filter' => 'auth-rates']);
-$routes->post('instructor/login', 'InstructorLogin::authenticate', ['filter' => 'auth-rates']);
-$routes->get('myadmin', 'AdminLogin::index', ['filter' => 'auth-rates']);
-$routes->get('myadmin/', 'AdminLogin::index', ['filter' => 'auth-rates']);
-$routes->post('myadmin/login', 'AdminLogin::authenticate', ['filter' => 'auth-rates']);
+$routes->get('student', 'StudentLogin::index');
+$routes->post('student/login', 'StudentLogin::authenticate');
+$routes->get('instructor', 'InstructorLogin::index');
+$routes->post('instructor/login', 'InstructorLogin::authenticate');
+$routes->get('myadmin', 'AdminLogin::index');
+$routes->get('myadmin/', 'AdminLogin::index');
+$routes->post('myadmin/login', 'AdminLogin::authenticate');
 $routes->get('logout', 'Logout::index');
 
 $routes->group('myadmin', ['filter' => 'group:admin'], static function (RouteCollection $routes): void {

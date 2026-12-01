@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\PortalIdentityService;
+use App\Libraries\LoginAttemptLimiter;
 use App\Models\AttendanceScheduleModel;
 use App\Models\CourseModel;
 use App\Models\EnrolmentModel;
@@ -66,9 +67,12 @@ abstract class PortalController extends BaseController
                 ->with('error', 'You are already signed in. Log out first to open a login option.');
         }
 
+        $limiter = new LoginAttemptLimiter();
+        $loginLockRemaining = $this->loginLockRemaining($limiter);
         return view('pages/login/' . $role, [
             'role' => $role,
             'action' => $role === 'admin' ? site_url('myadmin/login') : site_url($role . '/login'),
+            'loginLockRemaining' => $loginLockRemaining,
         ]);
     }
 
@@ -82,6 +86,12 @@ abstract class PortalController extends BaseController
         $password = (string) $this->request->getPost('password');
         if ($identifier === '' || $password === '') {
             return redirect()->back()->withInput()->with('error', 'The account ID or password is incorrect.');
+        }
+
+        $limiter = new LoginAttemptLimiter();
+        $remaining = $this->loginLockRemaining($limiter);
+        if ($remaining > 0) {
+            return redirect()->to($this->loginPath($role))->withInput();
         }
 
         $authenticatedRole = $this->authenticatedRole();
@@ -101,7 +111,14 @@ abstract class PortalController extends BaseController
         $account = $accountBuilder->get()->getRowArray();
 
         if ($account === null) {
-            return redirect()->back()->withInput()->with('error', 'The account ID or password is incorrect.');
+            $lockedFor = $limiter->recordFailure();
+            $response = redirect()->back()->withInput();
+            if ($lockedFor > 0) {
+                session()->set('login_lock_until', time() + $lockedFor);
+                return redirect()->to($this->loginPath($role))->withInput();
+            }
+
+            return $response->with('error', 'The account ID or password is incorrect.');
         }
 
         $id = (int) $account[$role === 'admin' ? 'admin_id' : ($role === 'student' ? 'student_id' : 'instructor_id')];
@@ -115,8 +132,18 @@ abstract class PortalController extends BaseController
             if ($user !== null) {
                 auth()->logout();
             }
-            return redirect()->back()->withInput()->with('error', 'The account ID or password is incorrect.');
+            $lockedFor = $limiter->recordFailure();
+            $response = redirect()->back()->withInput();
+            if ($lockedFor > 0) {
+                session()->set('login_lock_until', time() + $lockedFor);
+                return redirect()->to($this->loginPath($role))->withInput();
+            }
+
+            return $response->with('error', 'The account ID or password is incorrect.');
         }
+
+        $limiter->clear();
+        session()->remove('login_lock_until');
 
         $name = $role === 'admin'
             ? $account['username']
@@ -202,6 +229,23 @@ abstract class PortalController extends BaseController
         }
 
         return $this->dashboard($page);
+    }
+
+    private function loginLockRemaining(LoginAttemptLimiter $limiter): int
+    {
+        $sessionRemaining = max(0, (int) session()->get('login_lock_until') - time());
+        $remaining = max($limiter->remainingSeconds(), $sessionRemaining);
+
+        if ($remaining === 0) {
+            session()->remove('login_lock_until');
+        }
+
+        return $remaining;
+    }
+
+    private function loginPath(string $role): string
+    {
+        return $role === 'admin' ? 'myadmin' : $role;
     }
 
     public function editResource(string $resource, int $id)
