@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= esc($this->renderSection('title') ?: ($title ?? 'Attendance Monitor')) ?> | Group 1</title>
     <link href="<?= base_url('css/bootstrap.min.css') ?>" rel="stylesheet">
-    <link rel="stylesheet" href="<?= base_url('css/style.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('css/style.css') ?>?v=<?= filemtime(FCPATH . 'css/style.css') ?>">
 </head>
 <body>
     <?= $this->include('partials/navbar') ?>
