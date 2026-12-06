@@ -13,6 +13,7 @@ if ($authUser !== null) {
 }
 ?>
 <?php if ($role !== null): ?>
+    <div class="app-navigation">
     <header class="topbar">
         <a class="brand" href="<?= site_url('/') ?>"><span class="brand-mark">G1</span><span>Group 1<small>Attendance Monitoring System</small></span></a>
         <div class="topbar-user">
@@ -38,4 +39,5 @@ if ($authUser !== null) {
             <a href="<?= site_url('student/change-authentication') ?>">Change Authentication</a>
         <?php endif ?>
     </nav>
+    </div>
 <?php endif ?>

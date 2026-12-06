@@ -21,6 +21,11 @@
 * {
   box-sizing: border-box;
 }
+.app-navigation {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
 body {
   margin: 0;
   background: var(--canvas);
@@ -955,6 +960,9 @@ tbody tr:hover {
     height: 62px;
     padding: 0 12px;
   }
+  .brand small {
+    display: none;
+  }
   .topbar-user > span {
     display: none;
   }
@@ -967,7 +975,21 @@ tbody tr:hover {
     flex-basis: 36px;
   }
   .side-nav {
-    padding: 6px 8px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 5px;
+    padding: 7px 8px;
+  }
+  .side-nav a {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 6px 5px;
+    text-align: center;
+    white-space: normal;
+    line-height: 1.25;
   }
   .app-main {
     padding: 14px 10px 30px;
