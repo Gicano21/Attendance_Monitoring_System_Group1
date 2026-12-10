@@ -157,18 +157,26 @@ class AttendanceTimeInService
         DateTimeImmutable $at
     ): int {
         $today = $at->format('Y-m-d');
-        $tomorrow = $at->modify('+1 day')->format('Y-m-d');
         $created = 0;
 
         $this->db->transStart();
         foreach ($schedules as $schedule) {
+            $occurrenceDate = $today;
+            if ((int) $schedule['day_of_week'] === 0
+                && !empty($schedule['schedule_date'])) {
+                $occurrenceDate = (string) $schedule['schedule_date'];
+            }
+            $nextOccurrence = (new DateTimeImmutable(
+                $occurrenceDate . ' 00:00:00'
+            ))->modify('+1 day')->format('Y-m-d');
+
             $exists = $this->db->table('attendance_records')
                 ->where('participant_role', $role)
                 ->where('participant_id', $participantId)
                 ->where('schedule_id', (int) $schedule['schedule_id'])
                 ->where('direction', 'IN')
-                ->where('scanned_at >=', $today . ' 00:00:00')
-                ->where('scanned_at <', $tomorrow . ' 00:00:00')
+                ->where('scanned_at >=', $occurrenceDate . ' 00:00:00')
+                ->where('scanned_at <', $nextOccurrence . ' 00:00:00')
                 ->countAllResults();
 
             if ($exists > 0) {

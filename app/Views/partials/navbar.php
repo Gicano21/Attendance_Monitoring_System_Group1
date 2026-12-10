@@ -15,7 +15,7 @@ if ($authUser !== null) {
 <?php if ($role !== null): ?>
     <div class="app-navigation">
     <header class="topbar">
-        <a class="brand" href="<?= site_url('/') ?>"><span class="brand-mark">G1</span><span>Group 1<small>Attendance Monitoring System</small></span></a>
+        <a class="brand" href="<?= site_url('/') ?>"><img class="brand-logo" src="<?= base_url('images/CleanLsdiLogo.png') ?>" alt="Lyceum of St. Dominic"><span>Lyceum of St. Dominic<small>Attendance Monitoring System</small></span></a>
         <div class="topbar-user">
             <span><?= esc(session()->get('display_name')) ?></span>
             <a class="signout" href="<?= site_url('logout') ?>">Sign out</a>

@@ -2,7 +2,6 @@
 2, do the non-checked line after that you may check it.
 3, make a suggestion here at the buttom.
 4, [undecided] skip, the developer is still thinking of it's significance.
-5, the testing will be on me, just give me a test guidlines. 
 
 [checked] In Database migration student gender should be Enum constraints is ["Male", "Female"].
 [checked] In admin enrolled students the students can have multiple course assignments while only having one program.
@@ -24,8 +23,6 @@
 
 [undecided] Suggestion: Add automated login-rate-limit tests that simulate 5 failures, verify the 30-second lock, then verify 3 failures trigger the next lock.
 [checked] As a responsive website make it more compact on mobile view more so on navbar.
-[] The time in is not working as planned, for students and instructor it did time in for once but for the secound time in on a diffirent week or diffirent schedule you cannot time maybe because it detect theres already one but they should be diffirent schedules so it shouldn't affect each other, fix that issues.
-[] While it's Neobrutalism the design is not aligned to my school so use this as reference to the design https://librarylsdi.liveblog365.com/library-ci4/public/index.php/student/login while keeping Neobrutalism
-[] Also the school logo is in themecolorreference use it.
-
-Suggestion: Test the mobile navbar at 360px, 390px, 768px, and 1024px widths to confirm links remain visible and scroll correctly.
+[checked] The time in is not working as planned, for students and instructor it did time in for once but for the secound time in on a diffirent week or diffirent schedule you cannot time maybe because it detect theres already one but they should be diffirent schedules so it shouldn't affect each other, fix that issues.
+[checked] While it's Neobrutalism the design is not aligned to my school so use this as reference to the design https://librarylsdi.liveblog365.com/library-ci4/public/index.php/student/login while keeping Neobrutalism
+[checked] Also the school logo is in themecolorreference use it.

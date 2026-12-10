@@ -130,6 +130,26 @@ select {
 .welcome {
   width: min(100%, 850px);
 }
+
+.welcome-logo,
+.login-logo {
+  display: block;
+  width: 112px;
+  height: 112px;
+  margin: 0 auto 14px;
+  object-fit: contain;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+  padding: 8px;
+  box-shadow: var(--small-shadow);
+}
+
+.login-logo {
+  width: 86px;
+  height: 86px;
+  margin: 0 auto 12px;
+}
 .eyebrow {
   color: var(--green);
   font-size: 11px;
@@ -667,6 +687,17 @@ body {
   color: var(--ink);
 }
 
+.brand-logo {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--paper);
+  padding: 3px;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
 .topbar-user {
   color: var(--ink);
   font-weight: 700;
@@ -959,6 +990,10 @@ tbody tr:hover {
   .topbar {
     height: 54px;
     padding: 0 10px;
+  }
+  .brand-logo {
+    width: 36px;
+    height: 36px;
   }
   .brand small {
     display: none;

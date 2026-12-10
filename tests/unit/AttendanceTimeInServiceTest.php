@@ -154,6 +154,43 @@ final class AttendanceTimeInServiceTest extends CIUnitTestCase
         );
     }
 
+    public function testRecurringScheduleAllowsSeparateTimeInsOnLaterWeeksAndDifferentSchedules(): void
+    {
+        $this->portalDb->table('attendance_schedules')->insert([
+            'schedule_id' => 2,
+            'faculty_id' => 1,
+            'program_id' => 1,
+            'course_id' => 1,
+            'schedule_date' => '2026-03-02',
+            'day_of_week' => 1,
+            'starts_at' => '11:00:00',
+            'ends_at' => '12:00:00',
+            'created_at' => '2026-03-01 08:00:00',
+        ]);
+
+        $timeIn = new AttendanceTimeInService($this->portalDb);
+
+        $this->assertSame(
+            2,
+            $timeIn->recordActiveForParticipant('student', 1, new DateTimeImmutable('2026-03-02 09:30:00'))
+            + $timeIn->recordActiveForParticipant('student', 1, new DateTimeImmutable('2026-03-02 11:30:00'))
+        );
+        $this->assertSame(
+            2,
+            $timeIn->recordActiveForParticipant('student', 1, new DateTimeImmutable('2026-03-09 09:30:00'))
+            + $timeIn->recordActiveForParticipant('student', 1, new DateTimeImmutable('2026-03-09 11:30:00'))
+        );
+
+        $this->assertSame(
+            4,
+            $this->portalDb->table('attendance_records')
+                ->where('participant_role', 'student')
+                ->where('participant_id', 1)
+                ->where('direction', 'IN')
+                ->countAllResults()
+        );
+    }
+
     private function createTable(string $name, array $fields, string $primaryKey): void
     {
         $forge = \Config\Database::forge('tests');

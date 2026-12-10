@@ -1,4 +1,5 @@
 <section class="login-panel">
+    <img class="login-logo" src="<?= base_url('images/CleanLsdiLogo.png') ?>" alt="Lyceum of St. Dominic">
     <a class="back-link" href="<?= site_url('/') ?>">← All account types</a>
     <div class="eyebrow"><?= esc(ucfirst($role)) ?> Portal</div>
     <h1><?= $role === 'admin' ? 'Administrator sign in' : ucfirst($role) . ' sign in' ?></h1>

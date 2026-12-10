@@ -2,6 +2,7 @@
 
 <?= $this->section('content') ?>
 <section class="welcome">
+    <img class="welcome-logo" src="<?= base_url('images/CleanLsdiLogo.png') ?>" alt="Lyceum of St. Dominic">
     <div class="eyebrow">Lyceum Of St. Dominic</div>
     <h1>Attendance Monitoring System</h1>
     <p>Login to access your account.</p>
