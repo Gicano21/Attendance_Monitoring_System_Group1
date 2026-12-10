@@ -5,7 +5,7 @@
     <aside class="login-brand" aria-label="School identity">
         <img class="login-logo" src="<?= base_url('images/CleanLsdiLogo.png') ?>" alt="Lyceum of St. Dominic">
         <div>
-            <div class="eyebrow">Lyceum of St. Dominic</div>
+            <div class="eyebrow">Lyceum of St. Dominic inc.</div>
             <p>Attendance Monitoring System</p>
         </div>
     </aside>
