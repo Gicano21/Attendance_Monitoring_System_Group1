@@ -1,6 +1,6 @@
-# CampusPulse Attendance Management System
+# LSDI Attendance Monitoring System
 
-A CodeIgniter 4 application for role-based student and instructor attendance, with scheduled attendance windows and the existing campus database.
+A CodeIgniter 4 application for role-based student and instructor attendance, with scheduled attendance windows and the existing school database.
 
 ## Project progress
 
