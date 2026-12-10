@@ -998,6 +998,20 @@ tbody tr:hover {
   gap: 34px;
 }
 
+.account-layout .login-panel {
+  width: 100%;
+}
+
+.account-panel .role-grid {
+  grid-template-columns: 1fr;
+  margin-top: 24px;
+}
+
+.account-panel .role-card {
+  min-height: 82px;
+  padding: 16px;
+}
+
 .login-brand {
   display: grid;
   justify-items: center;
