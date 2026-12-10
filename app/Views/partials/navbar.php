@@ -16,12 +16,15 @@ if ($authUser !== null) {
     <div class="app-navigation">
     <header class="topbar">
         <a class="brand" href="<?= site_url('/') ?>"><img class="brand-logo" src="<?= base_url('images/CleanLsdiLogo.png') ?>" alt="Lyceum of St. Dominic"><span>Lyceum of St. Dominic<small>Attendance Monitoring System</small></span></a>
+        <button class="nav-toggle" type="button" aria-controls="main-navigation" aria-expanded="false" aria-label="Toggle navigation">
+            <span></span><span></span><span></span>
+        </button>
         <div class="topbar-user">
             <span><?= esc(session()->get('display_name')) ?></span>
             <a class="signout" href="<?= site_url('logout') ?>">Sign out</a>
         </div>
     </header>
-    <nav class="side-nav" aria-label="Main navigation">
+    <nav class="side-nav" id="main-navigation" aria-label="Main navigation">
         <?php if ($role === 'admin'): ?>
             <a href="<?= site_url('myadmin/attendance') ?>">Instructors Attendance</a>
             <a href="<?= site_url('myadmin/instructors') ?>">Instructors</a>
