@@ -44,6 +44,24 @@
             });
             field.appendChild(toggle);
         });
+
+        const navToggle = document.querySelector('.nav-toggle');
+        const sideNav = document.getElementById('main-navigation');
+        if (navToggle && sideNav) {
+            navToggle.addEventListener('click', () => {
+                const isOpen = sideNav.classList.toggle('is-open');
+                navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+                navToggle.classList.toggle('is-open', isOpen);
+            });
+
+            sideNav.querySelectorAll('a').forEach((link) => {
+                link.addEventListener('click', () => {
+                    sideNav.classList.remove('is-open');
+                    navToggle.classList.remove('is-open');
+                    navToggle.setAttribute('aria-expanded', 'false');
+                });
+            });
+        }
     </script>
 </body>
 </html>

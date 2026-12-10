@@ -26,3 +26,11 @@
 [checked] The time in is not working as planned, for students and instructor it did time in for once but for the secound time in on a diffirent week or diffirent schedule you cannot time maybe because it detect theres already one but they should be diffirent schedules so it shouldn't affect each other, fix that issues.
 [checked] While it's Neobrutalism the design is not aligned to my school so use this as reference to the design https://librarylsdi.liveblog365.com/library-ci4/public/index.php/student/login while keeping Neobrutalism
 [checked] Also the school logo is in themecolorreference use it.
+[checked] The navbar for mobile should be togglelable since it's taking too much space you should know that.
+[checked] The logo is better if it was displayed on left and the login card on right on desktop and for mobile find a better design the current is not presentable, consider the UX for this.
+
+[undecided] Add a browser smoke test for the mobile navigation and login split layout.
+[checked] For design background use this image /themecolorreference/library-background.jpg and for the color palete refer to this /themecolorreference/loginpage.png although it should still be Neobrutalism it should go the design direction and color the school represent (the color pallete as the image provided will revolve to rgb(33, 69, 55) color).
+[checked] The navbar toggle on mobile view is better if it's dropdown.
+
+[suggestion] Keep login and mobile navigation screenshots in the repository or CI smoke-test baseline so future layout changes can be reviewed visually.
