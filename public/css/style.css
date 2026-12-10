@@ -524,8 +524,8 @@ td {
   border: 1px solid #f2d3d0;
 }
 .footer {
-    background: var(--paper, #ffffff);
-    color: var(--muted, #64748b);
+    background: rgba(58, 126, 95, 0.85);
+    color: #86ffdf;
     border-top: 2px solid var(--ink, #0f172a);
     font-family: inherit;
     font-size: 13px;
@@ -567,7 +567,7 @@ td {
 
   .footer-project {
     font-weight: 700;
-    color: var(--ink, #0f172a);
+    color: #f0ffe1;
     font-size: 14px;
   }
 
@@ -588,7 +588,7 @@ td {
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: var(--ink, #0f172a);
+    color: #f0ffe1;
   }
 
   .footer-member-list {
@@ -596,7 +596,7 @@ td {
     grid-template-columns: repeat(3, auto);
     gap: 6px 18px;
     font-size: 12px;
-    color: var(--ink, #1e293b);
+    color: #86ffdf;
   }
 
   /* Tablet & Mobile Responsiveness */
@@ -717,8 +717,9 @@ body {
 }
 
 .topbar-user {
-  color: var(--ink);
+  color: #64fcfc;
   font-weight: 700;
+  text-transform: uppercase;
 }
 
 .signout {
@@ -759,7 +760,7 @@ body {
   max-width: none;
   min-height: calc(100vh - 140px);
   padding: 22px 24px 38px;
-  background: rgba(237, 243, 239, 0.88);
+  background: rgba(237, 243, 239, 0.15);
 }
 
 .public-main {
@@ -774,7 +775,7 @@ body {
   margin-bottom: 16px;
   padding: 16px 18px;
   border: 2px solid var(--ink);
-  background: var(--paper);
+  background: #3ba570;
   box-shadow: var(--small-shadow);
 }
 
@@ -787,7 +788,7 @@ body {
   margin-bottom: 6px;
   padding: 3px 7px;
   border: 1.5px solid var(--ink);
-  background: #b9d1c2;
+  background: #86dda6;
   color: var(--ink);
   font-size: 10px;
   box-shadow: 2px 2px 0 var(--ink);
@@ -800,7 +801,7 @@ body {
   border: 2px solid var(--ink);
   border-radius: 5px;
   box-shadow: var(--small-shadow);
-  background: var(--paper);
+  background: rgba(131, 255, 249, 0.75);
 }
 
 .panel {
@@ -1042,9 +1043,9 @@ tbody tr:hover {
   width: 210px;
   height: 210px;
   margin: 0 0 24px;
-  border-width: 4px;
-  border-color: var(--paper);
-  background: rgba(255, 253, 245, 0.96);
+  border-width: 2px;
+  border-color: rgba(255, 253, 245, 0.65);
+  background: rgba(131, 255, 249, 0.30);
   box-shadow: 9px 9px 0 var(--ink);
 }
 
@@ -1056,7 +1057,7 @@ tbody tr:hover {
 }
 
 .login-brand .eyebrow {
-  color: #dce9e1;
+  color: #000000;
 }
 
 @media (max-width: 700px) {
