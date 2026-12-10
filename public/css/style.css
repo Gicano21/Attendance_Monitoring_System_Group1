@@ -555,7 +555,7 @@ td {
   }
 
   .footer-badge {
-    background: #f3c74f; /* Matches your yellow accent */
+    background: #b9d1c2;
     color: var(--ink, #0f172a);
     border: 1.5px solid var(--ink, #0f172a);
     font-weight: 700;
@@ -666,16 +666,31 @@ td {
 body {
   background-color: var(--canvas);
   background-image:
-    linear-gradient(rgba(22, 36, 58, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(22, 36, 58, 0.035) 1px, transparent 1px);
-  background-size: 24px 24px;
+    linear-gradient(rgba(33, 69, 55, 0.74), rgba(33, 69, 55, 0.74)),
+    url("../images/library-background.jpg");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
 }
 
 .topbar {
   height: 66px;
   padding: 0 24px;
-  border-bottom: 3px solid var(--ink);
-  background: var(--yellow);
+  border-bottom: 3px solid #173728;
+  background: rgb(33, 69, 55);
+  color: var(--paper);
+}
+
+.topbar .brand,
+.topbar .brand small,
+.topbar-user,
+.topbar .signout {
+  color: var(--paper);
+}
+
+.topbar .brand small {
+  opacity: 0.82;
 }
 
 .brand-mark,
@@ -708,18 +723,17 @@ body {
 
 .signout {
   padding: 7px 10px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--paper);
   border-radius: 4px;
-  background: var(--paper);
-  box-shadow: 2px 2px 0 var(--ink);
-  color: var(--ink);
+  background: #173728;
+  box-shadow: 2px 2px 0 var(--paper);
 }
 
 .side-nav {
   padding: 7px 24px;
   gap: 7px;
-  background: var(--ink);
-  border-bottom: 3px solid var(--ink);
+  background: #173728;
+  border-bottom: 3px solid #173728;
 }
 
 .side-nav a {
@@ -735,23 +749,24 @@ body {
 
 .side-nav a:hover,
 .side-nav a:focus {
-  border-color: var(--ink);
-  background: var(--yellow);
-  color: var(--ink);
-  box-shadow: 2px 2px 0 #ffffff;
+  border-color: var(--paper);
+  background: #4f7b63;
+  color: var(--paper);
+  box-shadow: 2px 2px 0 var(--paper);
 }
 
 .app-main {
   max-width: none;
   min-height: calc(100vh - 140px);
   padding: 22px 24px 38px;
+  background: rgba(237, 243, 239, 0.88);
 }
 
 .public-main {
   min-height: calc(100vh - 106px);
   background:
-    linear-gradient(135deg, rgba(243, 199, 79, 0.32) 0 12%, transparent 12%),
-    var(--canvas);
+    linear-gradient(rgba(33, 69, 55, 0.62), rgba(33, 69, 55, 0.62)),
+    url("../images/library-background.jpg") center / cover no-repeat fixed;
 }
 
 .page-heading {
@@ -772,7 +787,7 @@ body {
   margin-bottom: 6px;
   padding: 3px 7px;
   border: 1.5px solid var(--ink);
-  background: var(--yellow);
+  background: #b9d1c2;
   color: var(--ink);
   font-size: 10px;
   box-shadow: 2px 2px 0 var(--ink);
@@ -820,11 +835,11 @@ body {
 }
 
 .stat-card:nth-child(2) {
-  background: var(--yellow);
+  background: #c6daca;
 }
 
 .stat-card:nth-child(3) {
-  background: #dfe8f2;
+  background: #dce8df;
 }
 
 .stat-card span {
@@ -851,7 +866,7 @@ select,
 input:focus,
 select:focus {
   border-color: var(--ink);
-  box-shadow: 3px 3px 0 var(--yellow);
+  box-shadow: 3px 3px 0 #86aa96;
 }
 
 .button,
@@ -912,7 +927,7 @@ tbody tr:nth-child(even) {
 }
 
 tbody tr:hover {
-  background: #fff7d2;
+  background: #edf4ef;
 }
 
 .actions {
@@ -980,7 +995,7 @@ tbody tr:hover {
 .role-card:hover {
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 var(--ink);
-  background: #fff7d2;
+  background: #edf4ef;
 }
 
 .login-panel {
@@ -1041,7 +1056,7 @@ tbody tr:hover {
 }
 
 .login-brand .eyebrow {
-  color: #f0d985;
+  color: #dce9e1;
 }
 
 @media (max-width: 700px) {
