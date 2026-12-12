@@ -16,6 +16,7 @@ if ($authUser !== null) {
     <?php
     $deletedRecordCounts = [];
     if ($role === 'admin') {
+        $deletedDb = db_connect();
         foreach (['instructors', 'students', 'programs', 'courses'] as $deletedResource) {
             $deletedTable = match ($deletedResource) {
                 'instructors' => 'instructors',
@@ -23,9 +24,12 @@ if ($authUser !== null) {
                 'programs' => 'programs',
                 'courses' => 'courses',
             };
-            $deletedRecordCounts[$deletedResource] = db_connect()->table($deletedTable)
-                ->where('deleted_at IS NOT NULL')
-                ->countAllResults();
+            $deletedRecordCounts[$deletedResource] = 0;
+            if ($deletedDb->tableExists($deletedTable) && $deletedDb->fieldExists('deleted_at', $deletedTable)) {
+                $deletedRecordCounts[$deletedResource] = $deletedDb->table($deletedTable)
+                    ->where('deleted_at IS NOT NULL')
+                    ->countAllResults();
+            }
         }
     }
     $deletedRecordTotal = array_sum($deletedRecordCounts);

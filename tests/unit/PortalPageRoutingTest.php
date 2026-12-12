@@ -10,6 +10,29 @@ final class PortalPageRoutingTest extends CIUnitTestCase
 {
     use FeatureTestTrait;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $forge = \Config\Database::forge('tests');
+        $forge->dropTable('settings', true);
+        $forge->addField([
+            'id' => ['type' => 'INT', 'constraint' => 10, 'auto_increment' => true],
+            'class' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'key' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'value' => ['type' => 'TEXT', 'null' => true],
+            'type' => ['type' => 'VARCHAR', 'constraint' => 31],
+            'context' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+        ]);
+        $forge->addKey('id', true);
+        $forge->createTable('settings');
+    }
+
+    protected function tearDown(): void
+    {
+        \Config\Database::forge('tests')->dropTable('settings', true);
+        parent::tearDown();
+    }
+
     public function testShieldLoginAcceptsPortalUsernames(): void
     {
         $this->assertSame(['username'], config('Auth')->validFields);

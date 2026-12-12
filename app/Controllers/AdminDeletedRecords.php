@@ -54,17 +54,22 @@ class AdminDeletedRecords extends PortalController
             return redirect()->to('/');
         }
 
+        $db = db_connect();
         $counts = [];
         $rows = [];
         foreach (self::RESOURCES as $resource => $config) {
-            $counts[$resource] = db_connect()->table($config['table'])
-                ->where('deleted_at IS NOT NULL')
-                ->countAllResults();
+            $counts[$resource] = 0;
+            if ($db->tableExists($config['table']) && $db->fieldExists('deleted_at', $config['table'])) {
+                $counts[$resource] = $db->table($config['table'])
+                    ->where('deleted_at IS NOT NULL')
+                    ->countAllResults();
+            }
         }
 
-        if ($selectedResource !== null) {
+        if ($selectedResource !== null && $db->tableExists(self::RESOURCES[$selectedResource]['table'])
+            && $db->fieldExists('deleted_at', self::RESOURCES[$selectedResource]['table'])) {
             $config = self::RESOURCES[$selectedResource];
-            $rows = db_connect()->table($config['table'])
+            $rows = $db->table($config['table'])
                 ->where('deleted_at IS NOT NULL')
                 ->orderBy('deleted_at', 'DESC')
                 ->get()
