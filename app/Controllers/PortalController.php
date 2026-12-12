@@ -526,6 +526,14 @@ abstract class PortalController extends BaseController
             return redirect()->to('/');
         }
 
+        $returnTo = (string) $this->request->getPost('return_to');
+        $deletedRecordsPath = in_array($returnTo, [
+            'deleted-records/instructors',
+            'deleted-records/students',
+            'deleted-records/programs',
+            'deleted-records/courses',
+        ], true) ? 'myadmin/' . $returnTo : null;
+
         $config = self::RESOURCE_FIELDS[$resource] ?? null;
         if ($config === null) {
             return redirect()->to('myadmin');
@@ -536,7 +544,7 @@ abstract class PortalController extends BaseController
             ->where($config['table'] . '.deleted_at IS NOT NULL')
             ->get()->getRowArray();
         if ($deleted === null) {
-            return redirect()->to($this->landingPath('admin', $resource))
+            return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
                 ->with('error', 'The selected record is not in Deleted records.');
         }
 
@@ -544,14 +552,14 @@ abstract class PortalController extends BaseController
             'deleted_at' => null,
         ]);
         if (db_connect()->error()['code'] !== 0) {
-            return redirect()->to($this->landingPath('admin', $resource))
+            return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
                 ->with('error', 'The record could not be restored.');
         }
         if ($resource === 'students' || $resource === 'instructors') {
             $accountRole = $resource === 'students' ? 'student' : 'instructor';
             (new PortalIdentityService())->restoreAccount($accountRole, $id);
         }
-        return redirect()->to($this->landingPath('admin', $resource))
+        return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
             ->with('success', 'Record restored successfully.');
     }
 

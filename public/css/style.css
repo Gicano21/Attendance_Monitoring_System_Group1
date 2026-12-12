@@ -955,6 +955,82 @@ tbody tr:hover {
   background: #f1d4c8;
 }
 
+.deleted-records-nav {
+  position: relative;
+  margin: 2px 0;
+}
+.deleted-records-nav summary {
+  cursor: pointer;
+  padding: 9px 12px 8px;
+  color: var(--paper);
+  font-weight: 700;
+  list-style: none;
+  border: 2px solid transparent;
+}
+.deleted-records-nav summary::-webkit-details-marker {
+  display: none;
+}
+.deleted-records-nav[open] summary,
+.deleted-records-nav summary:hover {
+  border-color: var(--paper);
+  background: #4f7b63;
+}
+.deleted-records-links {
+  position: absolute;
+  z-index: 30;
+  top: 100%;
+  left: 0;
+  min-width: 220px;
+  padding: 6px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+.deleted-records-links a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 0;
+  color: var(--ink);
+}
+.count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  margin-left: 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.deleted-record-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+.deleted-record-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 12px;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  background: var(--paper);
+  box-shadow: 3px 3px 0 var(--ink);
+  text-decoration: none;
+}
+.deleted-record-option.is-selected,
+.deleted-record-option:hover {
+  background: #dce8df;
+}
+
 .status {
   border: 1.5px solid var(--ink);
   border-radius: 3px;
@@ -1156,6 +1232,36 @@ tbody tr:hover {
   }
   .side-nav a:last-child {
     border-bottom: 0;
+  }
+  .deleted-records-nav {
+    width: 100%;
+  }
+  .deleted-records-nav summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    color: var(--ink);
+    border-bottom: 2px solid #d8e1da;
+  }
+  .deleted-records-nav[open] summary,
+  .deleted-records-nav summary:hover {
+    border: 0;
+    border-bottom: 2px solid #d8e1da;
+    background: transparent;
+  }
+  .deleted-records-links {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    padding: 0 0 0 12px;
+    border: 0;
+    box-shadow: none;
+  }
+  .deleted-records-links a {
+    border-bottom: 1px solid #d8e1da;
+  }
+  .deleted-record-grid {
+    grid-template-columns: 1fr;
   }
   .app-main {
     padding: 14px 10px 30px;

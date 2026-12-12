@@ -51,7 +51,11 @@ final class PortalPageRoutingTest extends CIUnitTestCase
     {
         foreach ([
             '/myadmin/students',
+            '/myadmin/deleted-records',
+            '/myadmin/deleted-records/students',
             '/instructor/attendance',
+            '/instructor/attendance/windows/1',
+            '/instructor/attendance/windows/1/2026-12-12',
             '/student/attendance',
         ] as $path) {
             $this->get($path)->assertRedirect();

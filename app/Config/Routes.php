@@ -16,6 +16,8 @@ $routes->get('logout', 'Logout::index');
 
 $routes->group('myadmin', ['filter' => 'group:admin'], static function (RouteCollection $routes): void {
     $routes->get('attendance', 'AdminAttendance::index');
+    $routes->get('deleted-records', 'AdminDeletedRecords::index');
+    $routes->get('deleted-records/(:segment)', 'AdminDeletedRecords::show/$1');
     $routes->get('instructors', 'AdminInstructors::index');
     $routes->get('instructors/edit/(:num)', 'AdminInstructors::edit/$1');
     $routes->post('instructors/save', 'AdminInstructors::save');
@@ -44,6 +46,8 @@ $routes->group('myadmin', ['filter' => 'group:admin'], static function (RouteCol
 
 $routes->group('instructor', ['filter' => 'group:instructor'], static function (RouteCollection $routes): void {
     $routes->get('attendance', 'InstructorAttendance::index');
+    $routes->get('attendance/windows/(:num)', 'InstructorAttendance::dates/$1');
+    $routes->get('attendance/windows/(:num)/(:segment)', 'InstructorAttendance::students/$1/$2');
     $routes->get('students', 'InstructorStudents::index');
     $routes->get('students/edit/(:num)', 'InstructorStudents::edit/$1');
     $routes->post('students/save', 'InstructorStudents::save');

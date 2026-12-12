@@ -13,6 +13,23 @@ if ($authUser !== null) {
 }
 ?>
 <?php if ($role !== null): ?>
+    <?php
+    $deletedRecordCounts = [];
+    if ($role === 'admin') {
+        foreach (['instructors', 'students', 'programs', 'courses'] as $deletedResource) {
+            $deletedTable = match ($deletedResource) {
+                'instructors' => 'instructors',
+                'students' => 'students',
+                'programs' => 'programs',
+                'courses' => 'courses',
+            };
+            $deletedRecordCounts[$deletedResource] = db_connect()->table($deletedTable)
+                ->where('deleted_at IS NOT NULL')
+                ->countAllResults();
+        }
+    }
+    $deletedRecordTotal = array_sum($deletedRecordCounts);
+    ?>
     <div class="app-navigation">
     <header class="topbar">
         <a class="brand" href="<?= site_url('/') ?>"><img class="brand-logo" src="<?= base_url('images/CleanLsdiLogo.png') ?>" alt="Lyceum of St. Dominic"><span>Lyceum of St. Dominic<small>Attendance Monitoring System</small></span></a>
@@ -31,6 +48,15 @@ if ($authUser !== null) {
             <a href="<?= site_url('myadmin/students') ?>">Enrolled Students</a>
             <a href="<?= site_url('myadmin/programs') ?>">Programs</a>
             <a href="<?= site_url('myadmin/courses') ?>">Courses</a>
+            <details class="deleted-records-nav">
+                <summary>Deleted Records <span class="count-badge"><?= esc((string) $deletedRecordTotal) ?></span></summary>
+                <div class="deleted-records-links">
+                    <a href="<?= site_url('myadmin/deleted-records/instructors') ?>">Instructors <span class="count-badge"><?= esc((string) $deletedRecordCounts['instructors']) ?></span></a>
+                    <a href="<?= site_url('myadmin/deleted-records/students') ?>">Students <span class="count-badge"><?= esc((string) $deletedRecordCounts['students']) ?></span></a>
+                    <a href="<?= site_url('myadmin/deleted-records/programs') ?>">Programs <span class="count-badge"><?= esc((string) $deletedRecordCounts['programs']) ?></span></a>
+                    <a href="<?= site_url('myadmin/deleted-records/courses') ?>">Courses <span class="count-badge"><?= esc((string) $deletedRecordCounts['courses']) ?></span></a>
+                </div>
+            </details>
             <a href="<?= site_url('myadmin/change-authentication') ?>">Change Authentication</a>
         <?php elseif ($role === 'instructor'): ?>
             <a href="<?= site_url('instructor/attendance') ?>">Students Attendance</a>
