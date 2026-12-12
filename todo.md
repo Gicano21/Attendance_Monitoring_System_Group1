@@ -8,19 +8,12 @@
 [checked] Implement the codeigniter4 shield for authintication and authorization.
 [checked] Change the design fitting for school system use Bootstrap for styling.
 [checked] So Admin can restore deleted data Implement a soft delete.
-
 [checked] Continue the esp32 route I made as endpoint of qrcode scanner for id and role, there after checking for either student or instructor from database check the id then negate the in_campus field then confirm if there are schedule/set attendance for them (for instructor it's daily monitored, for student instructors set their attendace) then time_in and of course if there are not yet schedules for student there will be function that will monitor if there are current active attendance and whose in_campus not yet time_in for that. The scanner code is in esp32 that will send the data this will work after that, hope you understand the logic.
-
 [checked] Keep the design as Neobrutalism but change the pallet color as fitting for my school, I'll give you the reference of that in C:\Users\berja\OneDrive\Desktop\CodeIgniterProjects\Attendance_Monitoring_System\Attendance_Monitoring_System/themecolorreference, just make sure it's presentable and don't make things complicated.
-
 [checked] For designs and features make a see password using the classic close/open eye in the input for password fields and add a Remember me button.
-
 [checked] Fix verified attendance timezone mismatch by setting the application timezone to Asia/Manila, matching campus/MySQL time. Verify student and instructor QR scans and the minute attendance command against an active local schedule.
-
 [checked] Verify early-arrival attendance monitoring by marking an enrolled student on campus before creating a schedule that activates shortly afterward, then confirm the running monitor records one IN time-in without duplicates.
-
 [checked] Security feature,Anti-brute force lock 30 seconds after 5 failed logins, then allow 3 tries after each cooldown.
-
 [undecided] Suggestion: Add automated login-rate-limit tests that simulate 5 failures, verify the 30-second lock, then verify 3 failures trigger the next lock.
 [checked] As a responsive website make it more compact on mobile view more so on navbar.
 [checked] The time in is not working as planned, for students and instructor it did time in for once but for the secound time in on a diffirent week or diffirent schedule you cannot time maybe because it detect theres already one but they should be diffirent schedules so it shouldn't affect each other, fix that issues.
@@ -28,9 +21,9 @@
 [checked] Also the school logo is in themecolorreference use it.
 [checked] The navbar for mobile should be togglelable since it's taking too much space you should know that.
 [checked] The logo is better if it was displayed on left and the login card on right on desktop and for mobile find a better design the current is not presentable, consider the UX for this.
-
 [undecided] Add a browser smoke test for the mobile navigation and login split layout.
 [checked] For design background use this image /themecolorreference/library-background.jpg and for the color palete refer to this /themecolorreference/loginpage.png although it should still be Neobrutalism it should go the design direction and color the school represent (the color pallete as the image provided will revolve to rgb(33, 69, 55) color).
 [checked] The navbar toggle on mobile view is better if it's dropdown.
-
-[suggestion] Keep login and mobile navigation screenshots in the repository or CI smoke-test baseline so future layout changes can be reviewed visually.
+[undecided] Keep login and mobile navigation screenshots in the repository or CI smoke-test baseline so future layout changes can be reviewed visually.
+[] From Instructor in Students Attendance, the instructor should be able to select in YOUR ATTENDANCE WINDOWS list and see the students attendance specific to attendance schedule, and because the weekly schedule have different dates it should also be list so the instructor will select to specific date and see the attendance record there. example the instructor select in YOUR ATTENDANCE WINDOWS |Saturday|BSIT|IT|13:00–14:00| to go to another page and see the list of dates that has attendance of said schedule then select |december|12|2026| and go to the next page with list of students that attended on schedule |Saturday|BSIT|IT|13:00–14:00| date |december|12|2026|.
+[] Because soft delete is implemented here the admin pages is being crowded with deleted records, so make a nav named Deleted Records and in it is an option of which deleted record to see, so if the admin select an option it will go to a pages with list of deleted records the admin selected, in this method the deleted records is only accesseble to Deleted Records nav and to make it more user friedly the options of Deleted Records has a counter of records that can be restore.
