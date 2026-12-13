@@ -68,12 +68,26 @@ class InstructorAttendance extends PortalController
             }
         }
 
+        $dateRows = array_values($dates);
+        $perPage = 20;
+        $currentPage = max(1, (int) $this->request->getGet('page'));
+        $total = count($dateRows);
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $currentPage = min($currentPage, $lastPage);
+        $dateRows = array_slice($dateRows, ($currentPage - 1) * $perPage, $perPage);
+
         return view('pages/instructor/attendance-dates', [
             'role' => 'instructor',
             'page' => 'attendance',
             'title' => 'Attendance Dates',
             'schedule' => $schedule,
-            'dates' => array_values($dates),
+            'dates' => $dateRows,
+            'pagination' => [
+                'currentPage' => $currentPage,
+                'lastPage' => $lastPage,
+                'total' => $total,
+                'baseUrl' => site_url('instructor/attendance/windows/' . $scheduleId),
+            ],
         ]);
     }
 
@@ -121,13 +135,27 @@ class InstructorAttendance extends PortalController
             }
         }
 
+        $studentRows = array_values($students);
+        $perPage = 20;
+        $currentPage = max(1, (int) $this->request->getGet('page'));
+        $total = count($studentRows);
+        $lastPage = max(1, (int) ceil($total / $perPage));
+        $currentPage = min($currentPage, $lastPage);
+        $studentRows = array_slice($studentRows, ($currentPage - 1) * $perPage, $perPage);
+
         return view('pages/instructor/attendance-students', [
             'role' => 'instructor',
             'page' => 'attendance',
             'title' => 'Students Attendance',
             'schedule' => $schedule,
             'attendanceDate' => $attendanceDate,
-            'students' => array_values($students),
+            'students' => $studentRows,
+            'pagination' => [
+                'currentPage' => $currentPage,
+                'lastPage' => $lastPage,
+                'total' => $total,
+                'baseUrl' => site_url('instructor/attendance/windows/' . $scheduleId . '/' . $attendanceDate),
+            ],
         ]);
     }
 }

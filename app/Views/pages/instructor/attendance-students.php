@@ -29,5 +29,16 @@ $timeLabel = substr($schedule['starts_at'], 0, 5) . '–' . substr($schedule['en
         <?php endforeach ?>
         <?php if ($students === []): ?><tr><td colspan="4" class="empty">No students attended this schedule on the selected date.</td></tr><?php endif ?>
     </tbody></table></div>
+    <?php if ($pagination['lastPage'] > 1): ?>
+        <nav class="pagination" aria-label="Student attendance pages">
+            <?php if ($pagination['currentPage'] > 1): ?>
+                <a class="button" href="<?= esc($pagination['baseUrl']) ?>?page=<?= $pagination['currentPage'] - 1 ?>">Previous</a>
+            <?php endif ?>
+            <span class="muted">Page <?= $pagination['currentPage'] ?> of <?= $pagination['lastPage'] ?> (<?= $pagination['total'] ?> students)</span>
+            <?php if ($pagination['currentPage'] < $pagination['lastPage']): ?>
+                <a class="button" href="<?= esc($pagination['baseUrl']) ?>?page=<?= $pagination['currentPage'] + 1 ?>">Next</a>
+            <?php endif ?>
+        </nav>
+    <?php endif ?>
 </section>
 <?= $this->endSection() ?>

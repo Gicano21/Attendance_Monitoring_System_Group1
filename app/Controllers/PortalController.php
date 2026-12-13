@@ -1077,7 +1077,7 @@ abstract class PortalController extends BaseController
         ];
     }
 
-    private function authenticatedRole(): ?string
+    protected function authenticatedRole(): ?string
     {
         $user = auth()->user();
         if ($user === null || preg_match('/^(admin|instructor|student)_([1-9]\d*)$/', (string) $user->username, $matches) !== 1) {
@@ -1087,7 +1087,7 @@ abstract class PortalController extends BaseController
         return $user->inGroup($matches[1]) ? $matches[1] : null;
     }
 
-    private function authenticatedAccountId(): int
+    protected function authenticatedAccountId(): int
     {
         $user = auth()->user();
         if ($user === null || preg_match('/^(admin|instructor|student)_([1-9]\d*)$/', (string) $user->username, $matches) !== 1) {

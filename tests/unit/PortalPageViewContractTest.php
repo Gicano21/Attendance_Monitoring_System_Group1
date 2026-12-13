@@ -141,6 +141,25 @@ final class PortalPageViewContractTest extends CIUnitTestCase
         }
     }
 
+    public function testAttendanceAndDeletedRecordViewsIncludeNavigationContract(): void
+    {
+        $controller = (new ReflectionClass(StudentAttendance::class))->newInstanceWithoutConstructor();
+        $roleMethod = new ReflectionMethod(PortalController::class, 'authenticatedRole');
+        $accountMethod = new ReflectionMethod(PortalController::class, 'authenticatedAccountId');
+
+        $this->assertTrue($roleMethod->isProtected());
+        $this->assertTrue($accountMethod->isProtected());
+
+        $navbar = file_get_contents(APPPATH . 'Views/partials/navbar.php');
+        $this->assertStringContainsString('site_url(\'myadmin/deleted-records\')', $navbar);
+        $this->assertStringNotContainsString('<details class="deleted-records-nav">', $navbar);
+
+        $dates = file_get_contents(APPPATH . 'Views/pages/instructor/attendance-dates.php');
+        $students = file_get_contents(APPPATH . 'Views/pages/instructor/attendance-students.php');
+        $this->assertStringContainsString('aria-label="Attendance date pages"', $dates);
+        $this->assertStringContainsString('aria-label="Student attendance pages"', $students);
+    }
+
     public function testAdminInstructorEditPageIncludesRelatedAssignments(): void
     {
         $controller = (new ReflectionClass(StudentAttendance::class))->newInstanceWithoutConstructor();
