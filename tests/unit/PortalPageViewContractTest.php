@@ -158,6 +158,8 @@ final class PortalPageViewContractTest extends CIUnitTestCase
         $students = file_get_contents(APPPATH . 'Views/pages/instructor/attendance-students.php');
         $this->assertStringContainsString('aria-label="Attendance date pages"', $dates);
         $this->assertStringContainsString('aria-label="Student attendance pages"', $students);
+        $this->assertStringContainsString('Select a date to view the students who attended this schedule.', $dates);
+        $this->assertStringContainsString('No students attended this schedule on the selected date.', $students);
     }
 
     public function testAdminInstructorEditPageIncludesRelatedAssignments(): void

@@ -35,7 +35,7 @@ class InstructorAttendance extends PortalController
             ->where('r.schedule_id', $scheduleId)
             ->where('r.participant_role', 'student')
             ->where('r.direction', 'IN')
-            ->orderBy('r.scanned_at', 'ASC')
+            ->orderBy('r.scanned_at', 'DESC')
             ->get()
             ->getResultArray();
 

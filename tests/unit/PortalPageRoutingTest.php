@@ -25,11 +25,27 @@ final class PortalPageRoutingTest extends CIUnitTestCase
         ]);
         $forge->addKey('id', true);
         $forge->createTable('settings');
+        $forge->dropTable('auth_remember_tokens', true);
+        $forge->addField([
+            'id' => ['type' => 'INT', 'constraint' => 10, 'auto_increment' => true],
+            'user_id' => ['type' => 'INT', 'constraint' => 10],
+            'selector' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'hashedValidator' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'expires' => ['type' => 'DATETIME'],
+            'created_at' => ['type' => 'DATETIME', 'null' => true],
+            'updated_at' => ['type' => 'DATETIME', 'null' => true],
+        ]);
+        $forge->addKey('id', true);
+        $forge->createTable('auth_remember_tokens');
+        auth()->logout();
     }
 
     protected function tearDown(): void
     {
-        \Config\Database::forge('tests')->dropTable('settings', true);
+        auth()->logout();
+        $forge = \Config\Database::forge('tests');
+        $forge->dropTable('auth_remember_tokens', true);
+        $forge->dropTable('settings', true);
         parent::tearDown();
     }
 

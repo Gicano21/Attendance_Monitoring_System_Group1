@@ -3,6 +3,8 @@
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
+use CodeIgniter\Shield\Entities\User;
+use CodeIgniter\Shield\Test\AuthenticationTesting;
 
 /**
  * @internal
@@ -10,6 +12,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 final class PortalDashboardTest extends CIUnitTestCase
 {
     use FeatureTestTrait;
+    use AuthenticationTesting;
 
     protected BaseConnection $portalDb;
 
@@ -25,6 +28,15 @@ final class PortalDashboardTest extends CIUnitTestCase
             'value' => ['type' => 'TEXT', 'null' => true],
             'type' => ['type' => 'VARCHAR', 'constraint' => 31],
             'context' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+        ], 'id');
+        $this->createTable('auth_remember_tokens', [
+            'id' => ['type' => 'INT', 'constraint' => 10, 'auto_increment' => true],
+            'user_id' => ['type' => 'INT', 'constraint' => 10],
+            'selector' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'hashedValidator' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'expires' => ['type' => 'DATETIME'],
+            'created_at' => ['type' => 'DATETIME', 'null' => true],
+            'updated_at' => ['type' => 'DATETIME', 'null' => true],
         ], 'id');
         $this->createTable('students', [
             'student_id' => ['type' => 'INT', 'constraint' => 10, 'auto_increment' => true],
@@ -82,6 +94,10 @@ final class PortalDashboardTest extends CIUnitTestCase
 
     public function testAdminEnrolledStudentsPageListsCoursesWithoutExistingStudentAssignments(): void
     {
+        $user = new User(['id' => 1, 'username' => 'admin_1']);
+        $user->setGroupsCache(['admin']);
+        $this->actingAs($user);
+
         $this->portalDb->table('courses')->insert([
             'course_id' => 3,
             'course_acronym' => 'CS101',
@@ -98,7 +114,10 @@ final class PortalDashboardTest extends CIUnitTestCase
         $result->assertSee('Current Student records');
         $result->assertSee('Last name');
         $result->assertSee('No records yet.');
-        $result->assertSee('type="checkbox" name="course_ids[]"', false);
+        $this->assertStringContainsString(
+            'type="checkbox" name="course_ids[]"',
+            $result->getBody()
+        );
         $result->assertSee('CS101');
     }
 
@@ -113,7 +132,7 @@ final class PortalDashboardTest extends CIUnitTestCase
     private function dropTables(): void
     {
         $forge = \Config\Database::forge('tests');
-        foreach (['sections', 'semesters', 'school_year', 'year', 'courses_assignment', 'courses', 'programs', 'students', 'settings'] as $table) {
+        foreach (['sections', 'semesters', 'school_year', 'year', 'courses_assignment', 'courses', 'programs', 'students', 'settings', 'auth_remember_tokens'] as $table) {
             $forge->dropTable($table, true);
         }
     }
