@@ -163,6 +163,9 @@ final class PortalPageViewContractTest extends CIUnitTestCase
         $this->assertStringContainsString('No students attended this schedule on the selected date.', $students);
         $this->assertStringContainsString('Student information', $studentAttendance);
         $this->assertStringContainsString('Verify that this account belongs to you.', $studentAttendance);
+        $this->assertStringContainsString('Student ID', $studentAttendance);
+        $this->assertStringContainsString('Year level', $studentAttendance);
+        $this->assertStringContainsString('Courses', $studentAttendance);
     }
 
     public function testAdminInstructorEditPageIncludesRelatedAssignments(): void
