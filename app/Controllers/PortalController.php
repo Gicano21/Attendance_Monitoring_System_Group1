@@ -186,6 +186,9 @@ abstract class PortalController extends BaseController
             $data['records'] = $this->attendanceRecords();
         } elseif ($page === 'attendance') {
             $data['records'] = $this->attendanceRecords($role, $userId);
+            if ($role === 'student') {
+                $data['studentProfile'] = $this->studentProfile($userId);
+            }
             if ($role === 'instructor') {
                 $data['recordsTitle'] = 'Your students\' attendance';
                 $data['recordsDescription'] = 'Student scans are limited to students enrolled in your scheduled program and course. Your own scans are included.';
@@ -817,6 +820,65 @@ abstract class PortalController extends BaseController
             return redirect()->back()->with('error', 'The password could not be updated. Try again.');
         }
         return redirect()->to($this->landingPath($role))->with('success', 'Password updated.');
+    }
+
+    private function studentProfile(int $studentId): array
+    {
+        $db = db_connect();
+        $student = $db->table('students')
+            ->where('student_id', $studentId)
+            ->where('deleted_at', null)
+            ->get()
+            ->getRowArray();
+        if ($student === null) {
+            return [];
+        }
+
+        $profile = $student;
+        $profile['name'] = trim(implode(' ', array_filter([
+            $student['first_name'] ?? '',
+            $student['middle_name'] ?? '',
+            $student['last_name'] ?? '',
+            $student['extension_name'] ?? '',
+        ])));
+        $profile['courses'] = [];
+
+        if (!$db->tableExists('enrolments')
+            || !$db->tableExists('courses_assignment')
+            || !$db->tableExists('courses')) {
+            return $profile;
+        }
+
+        $enrolments = $db->table('enrolments e')
+            ->select('p.program_acronym, p.program, y.year, sem.semester, sec.section, c.course_acronym, c.course')
+            ->join('programs p', 'p.program_id = e.program_id', 'left')
+            ->join('year y', 'y.year_id = e.year_id', 'left')
+            ->join('semesters sem', 'sem.semester_id = e.semester_id', 'left')
+            ->join('sections sec', 'sec.sections_id = e.section_id', 'left')
+            ->join('courses_assignment ca', 'ca.assigned_course_id = e.assigned_course_id', 'left')
+            ->join('courses c', 'c.course_id = ca.course_id', 'left')
+            ->where('e.student_id', $studentId)
+            ->orderBy('c.course_acronym', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        if ($enrolments !== []) {
+            $first = $enrolments[0];
+            $profile['program_acronym'] = $first['program_acronym'] ?? '';
+            $profile['program'] = $first['program'] ?? '';
+            $profile['year'] = $first['year'] ?? '';
+            $profile['semester'] = $first['semester'] ?? '';
+            $profile['section'] = $first['section'] ?? '';
+
+            foreach ($enrolments as $enrolment) {
+                $course = trim(($enrolment['course_acronym'] ?? '') . ' ' . ($enrolment['course'] ?? ''));
+                if ($course !== '' && !in_array($course, $profile['courses'], true)) {
+                    $profile['courses'][] = $course;
+                }
+            }
+        }
+
+        return $profile;
     }
 
     private function attendanceRecords(?string $role = null, ?int $id = null): array
