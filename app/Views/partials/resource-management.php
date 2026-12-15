@@ -98,13 +98,14 @@
         </table></div>
     </section>
 
-    <dialog id="add-<?= esc($resourceName) ?>-dialog" class="resource-dialog" aria-labelledby="add-<?= esc($resourceName) ?>-title">
-        <form method="dialog" class="dialog-close-form">
-            <button class="dialog-close" value="close" aria-label="Close dialog">&times;</button>
-        </form>
+    <dialog id="add-<?= esc($resourceName) ?>-dialog" class="resource-dialog" aria-labelledby="add-<?= esc($resourceName) ?>-title"<?= (string) old('id') === '0' ? ' open' : '' ?>>
         <div class="dialog-heading">
-            <h2 id="add-<?= esc($resourceName) ?>-title">Add <?= esc(rtrim($config[1], 's')) ?></h2>
-            <p class="muted">Create a new <?= esc(strtolower(rtrim($config[1], 's'))) ?> record.</p>
+            <div>
+                <span class="dialog-eyebrow">Admin action</span>
+                <h2 id="add-<?= esc($resourceName) ?>-title">Add <?= esc(rtrim($config[1], 's')) ?></h2>
+                <p class="muted">Create a new <?= esc(strtolower(rtrim($config[1], 's'))) ?> record.</p>
+            </div>
+            <button class="dialog-close" type="button" data-dialog-close aria-label="Close dialog">&times;</button>
         </div>
         <form method="post" action="<?= site_url(($role === 'admin' ? 'myadmin' : 'instructor') . '/' . $resourceName . '/save') ?>" class="form-grid resource-dialog-form">
             <?= csrf_field() ?>
@@ -196,13 +197,14 @@
     </section>
     <?php endif ?>
     <?php if (!$isEdit): ?>
-    <dialog id="assign-instructor-dialog" class="resource-dialog" aria-labelledby="assign-instructor-title">
-        <form method="dialog" class="dialog-close-form">
-            <button class="dialog-close" value="close" aria-label="Close dialog">&times;</button>
-        </form>
+    <dialog id="assign-instructor-dialog" class="resource-dialog" aria-labelledby="assign-instructor-title"<?= old('instructor_id') !== null ? ' open' : '' ?>>
         <div class="dialog-heading">
-            <h2 id="assign-instructor-title">Assign an instructor to a Program/Course</h2>
-            <p class="muted">Manage the instructor assignments used for schedules and student enrolment.</p>
+            <div>
+                <span class="dialog-eyebrow">Instructor assignment</span>
+                <h2 id="assign-instructor-title">Assign to a program/course</h2>
+                <p class="muted">Choose the instructor and academic assignment details.</p>
+            </div>
+            <button class="dialog-close" type="button" data-dialog-close aria-label="Close dialog">&times;</button>
         </div>
         <?php if ($lookup['instructors'] === [] || $lookup['levels'] === [] || $lookup['programs'] === [] || $lookup['courses'] === [] || $lookup['years'] === [] || $lookup['semesters'] === [] || $lookup['sections'] === []): ?>
             <p class="empty">Add instructors, levels, programs, courses, year levels, semesters, and sections before creating assignments.</p>

@@ -9,13 +9,19 @@ $dayLabel = $schedule['day_of_week'] === null
     : ($dayNames[(int) $schedule['day_of_week']] ?? 'Unknown day');
 $timeLabel = substr($schedule['starts_at'], 0, 5) . '–' . substr($schedule['ends_at'], 0, 5);
 ?>
-<section class="panel table-panel">
+<section class="panel attendance-detail-panel">
     <div class="section-title">
         <div>
-            <h2><?= esc($dayLabel) ?> | <?= esc($schedule['program_acronym']) ?> | <?= esc($schedule['course_acronym']) ?> | <?= esc($timeLabel) ?></h2>
-            <p class="muted"><?= esc(date('F j, Y', strtotime($attendanceDate))) ?></p>
+            <h2>Students attendance</h2>
+            <p class="muted"><?= esc(date('l, F j, Y', strtotime($attendanceDate))) ?></p>
         </div>
         <a class="button" href="<?= site_url('instructor/attendance/windows/' . $schedule['schedule_id']) ?>">Back to dates</a>
+    </div>
+    <div class="schedule-summary" aria-label="Selected attendance schedule">
+        <div><span>Class day</span><strong><?= esc($dayLabel) ?></strong></div>
+        <div><span>Program</span><strong><?= esc($schedule['program_acronym']) ?></strong></div>
+        <div><span>Course</span><strong><?= esc($schedule['course_acronym']) ?></strong></div>
+        <div><span>Time</span><strong><?= esc($timeLabel) ?></strong></div>
     </div>
     <div class="table-wrap"><table><thead><tr><th>Student</th><th>Student ID</th><th>Time in</th><th>Status</th></tr></thead><tbody>
         <?php foreach ($students as $student): ?>

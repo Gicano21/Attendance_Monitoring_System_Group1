@@ -9,23 +9,36 @@ $dayLabel = $schedule['day_of_week'] === null
     : ($dayNames[(int) $schedule['day_of_week']] ?? 'Unknown day');
 $timeLabel = substr($schedule['starts_at'], 0, 5) . '–' . substr($schedule['ends_at'], 0, 5);
 ?>
-<section class="panel table-panel">
+<section class="panel attendance-detail-panel">
     <div class="section-title">
         <div>
-            <h2><?= esc($dayLabel) ?> | <?= esc($schedule['program_acronym']) ?> | <?= esc($schedule['course_acronym']) ?> | <?= esc($timeLabel) ?></h2>
+            <h2>Attendance dates</h2>
             <p class="muted">Select a date to view the students who attended this schedule.</p>
         </div>
         <a class="button" href="<?= site_url('instructor/attendance') ?>">Back to attendance windows</a>
     </div>
-    <div class="table-wrap"><table><thead><tr><th>Attendance date</th><th>Students attended</th></tr></thead><tbody>
+    <div class="schedule-summary" aria-label="Selected attendance schedule">
+        <div><span>Class day</span><strong><?= esc($dayLabel) ?></strong></div>
+        <div><span>Program</span><strong><?= esc($schedule['program_acronym']) ?></strong></div>
+        <div><span>Course</span><strong><?= esc($schedule['course_acronym']) ?></strong></div>
+        <div><span>Time</span><strong><?= esc($timeLabel) ?></strong></div>
+    </div>
+    <div class="attendance-date-grid">
         <?php foreach ($dates as $date): ?>
-            <tr>
-                <td><a href="<?= site_url('instructor/attendance/windows/' . $schedule['schedule_id'] . '/' . $date['attendance_date']) ?>"><?= esc(date('F j, Y', strtotime($date['attendance_date']))) ?></a></td>
-                <td><?= esc((string) $date['student_count']) ?></td>
-            </tr>
+            <a class="attendance-date-card" href="<?= site_url('instructor/attendance/windows/' . $schedule['schedule_id'] . '/' . $date['attendance_date']) ?>">
+                <span class="attendance-date-month"><?= esc(date('F Y', strtotime($date['attendance_date']))) ?></span>
+                <strong><?= esc(date('j', strtotime($date['attendance_date']))) ?></strong>
+                <span><?= esc((string) $date['student_count']) ?> <?= $date['student_count'] === 1 ? 'student' : 'students' ?> attended</span>
+                <span class="attendance-window-action">View students <span aria-hidden="true">→</span></span>
+            </a>
         <?php endforeach ?>
-        <?php if ($dates === []): ?><tr><td colspan="2" class="empty">No student attendance has been recorded for this schedule.</td></tr><?php endif ?>
-    </tbody></table></div>
+    </div>
+    <?php if ($dates === []): ?>
+        <div class="empty-state">
+            <strong>No attendance dates yet</strong>
+            <span>Student scans for this schedule will appear here.</span>
+        </div>
+    <?php endif ?>
     <?php if ($pagination['lastPage'] > 1): ?>
         <nav class="pagination" aria-label="Attendance date pages">
             <?php if ($pagination['currentPage'] > 1): ?>

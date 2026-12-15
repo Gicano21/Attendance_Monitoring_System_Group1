@@ -97,6 +97,15 @@ final class PortalPageViewContractTest extends CIUnitTestCase
                 ]];
             }
             if ($role === 'instructor' && $page === 'attendance') {
+                $data['rows'] = [[
+                    'schedule_id' => 1,
+                    'day_of_week' => 6,
+                    'schedule_date' => '2026-12-12',
+                    'starts_at' => '13:00:00',
+                    'ends_at' => '14:00:00',
+                    'program_acronym' => 'BSIT',
+                    'course_acronym' => 'IT',
+                ]];
                 $data['recordsTitle'] = 'Your students\' attendance';
                 $data['recordsDescription'] = 'Student scans are limited to students enrolled in your scheduled program and course. Your own scans are included.';
                 $data['records'] = [[
@@ -118,6 +127,8 @@ final class PortalPageViewContractTest extends CIUnitTestCase
                 $this->assertStringContainsString('data-dialog-open=', $html);
                 $this->assertStringContainsString('<dialog ', $html);
                 $this->assertStringContainsString('class="resource-dialog"', $html);
+                $this->assertStringContainsString('dialog-eyebrow', $html);
+                $this->assertStringContainsString('data-dialog-close', $html);
             }
             if ($role === 'admin' && $page === 'students') {
                 $this->assertStringContainsString('type="checkbox" name="course_ids[]"', $html);
@@ -142,6 +153,8 @@ final class PortalPageViewContractTest extends CIUnitTestCase
                 $this->assertStringContainsString('Your students\' attendance', $html);
                 $this->assertStringContainsString('Student Example', $html);
                 $this->assertStringNotContainsString('Student #9', $html);
+                $this->assertStringContainsString('attendance-window-grid', $html);
+                $this->assertStringContainsString('View dates', $html);
             }
         }
     }

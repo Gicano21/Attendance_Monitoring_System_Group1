@@ -68,8 +68,13 @@
                 const dialog = document.getElementById(button.dataset.dialogOpen);
                 if (dialog && typeof dialog.showModal === 'function') {
                     dialog.showModal();
+                    dialog.querySelector('input:not([type="hidden"]), select, button')?.focus();
                 }
             });
+        });
+
+        document.querySelectorAll('[data-dialog-close]').forEach((button) => {
+            button.addEventListener('click', () => button.closest('dialog')?.close());
         });
 
         document.querySelectorAll('dialog.resource-dialog').forEach((dialog) => {
