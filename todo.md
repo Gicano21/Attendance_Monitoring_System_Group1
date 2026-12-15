@@ -1,6 +1,6 @@
 1, skip the [checked] line.
-2, do the non-checked line after that you may check it.
-3, make a suggestion here at the buttom.
+2, do all non-checked line after that you may check them.
+3, make a suggestions here at the buttom.
 4, [undecided] skip, the developer is still thinking of it's significance.
 
 [checked] In Database migration student gender should be Enum constraints is ["Male", "Female"].
@@ -25,8 +25,15 @@
 [checked] For design background use this image /themecolorreference/library-background.jpg and for the color palete refer to this /themecolorreference/loginpage.png although it should still be Neobrutalism it should go the design direction and color the school represent (the color pallete as the image provided will revolve to rgb(33, 69, 55) color).
 [checked] The navbar toggle on mobile view is better if it's dropdown.
 [undecided] Keep login and mobile navigation screenshots in the repository or CI smoke-test baseline so future layout changes can be reviewed visually.
-[checked] From Instructor in Students Attendance, the instructor should be able to select in YOUR ATTENDANCE WINDOWS list and see the students attendance specific to attendance schedule, and because the weekly schedule have different dates it should also be list so the instructor will select to specific date and see the attendance record there. example the instructor select in YOUR ATTENDANCE WINDOWS |Saturday|BSIT|IT|13:00–14:00| to go to another page and see the list of dates that has attendance of said schedule then select |december|12|2026| and go to the next page with list of students that attended on schedule |Saturday|BSIT|IT|13:00–14:00| date |december|12|2026|.
+[checked] "This thing is already done but the 'YOUR ATTENDANCE WINDOWS list' should be selectable because the user will not bother typing that on URL, I also saw the same problem to other related pages so I need you to do this work again to follow UX/UI" In Instructor from Students Attendance, the instructor should be able to select in YOUR ATTENDANCE WINDOWS list and see the students attendance specific to attendance schedule selected, and because the weekly schedule have different dates it should also be list so the instructor will select to specific date and see the attendance record there. example the instructor select in YOUR ATTENDANCE WINDOWS |Saturday|BSIT|IT|13:00–14:00| then go to another page and see the list of dates that has attendance of said schedule then select |december|12|2026| and go to the next page with list of students that attended on `schedule |Saturday|BSIT|IT|13:00–14:00|` `date |december|12|2026|`.
 [checked] Because soft delete is implemented here the admin pages is being crowded with deleted records, so make a nav named Deleted Records and in it is an option of which deleted record to see, so if the admin select an option it will go to a pages with list of deleted records the admin selected, in this method the deleted records is only accesseble to Deleted Records nav and to make it more user friedly the options of Deleted Records has a counter of records that can be restore.
 [checked] Fix this issue/error written in dir Attendance_Monitoring_System_Group1/error.md
 [checked] The Deleted Records nav is not close to my vision, that nav of Deleted Records should not have numbers on it but if the user/admin click on it then it will go to a page of Deleted Records in that page an option of what Deleted Records is listed for the admin to choose where beside it is the number of it's record deleted, if the admin select one of those then it will go to a page with list of Deleted Records the admin chooses.
 [checked] Add pagination to the attendance date and student lists so large class histories remain easy to browse.
+[checked] Pages in admin is crowded, so in it's Instructors page the ADD INSTRUCTOR is accesable throught a button so it only shows a card like modal same for ASSIGN AN INSTRUCTOR TO A PROGRAM/COURSE, do the same to Enrolled Students ADD STUDENT, Programs ADD PROGRAM, and Course ADD COURSE. you may test and verify all of it works as I says.
+[checked] I need you to test the website/program for UI/UX, Vulnerabilities, and other thing a school website should possess. fix whats wrong what could went wrong and if an unexpected error happen it should go back to where it was previewsly with warning message of unexpected error, then suggest what could be added and how the UI/UX should be to make it better.
+
+Suggestions:
+- Add Playwright or browser smoke tests for mobile navigation, login layout, and every add-record dialog.
+- Add database health monitoring and a friendly maintenance page with a visible return action.
+- Add audit logs and export controls for deleted-record restores and authentication changes.

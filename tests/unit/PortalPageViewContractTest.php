@@ -114,6 +114,11 @@ final class PortalPageViewContractTest extends CIUnitTestCase
             $html = view($view, $data);
             $this->assertIsString($html);
             $this->assertStringContainsString(ucfirst($page), $html);
+            if ($role === 'admin' && in_array($page, ['students', 'instructors', 'programs', 'courses'], true)) {
+                $this->assertStringContainsString('data-dialog-open=', $html);
+                $this->assertStringContainsString('<dialog ', $html);
+                $this->assertStringContainsString('class="resource-dialog"', $html);
+            }
             if ($role === 'admin' && $page === 'students') {
                 $this->assertStringContainsString('type="checkbox" name="course_ids[]"', $html);
                 $this->assertStringContainsString('CS101', $html);

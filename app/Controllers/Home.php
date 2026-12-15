@@ -2,11 +2,21 @@
 
 namespace App\Controllers;
 
+use CodeIgniter\Database\Exceptions\DatabaseException;
+
 class Home extends BaseController
 {
     public function index()
     {
-        $user = auth()->user();
+        try {
+            $user = auth()->user();
+        } catch (DatabaseException $exception) {
+            log_message('error', 'Could not check the signed-in account: {message}', [
+                'message' => $exception->getMessage(),
+            ]);
+            session()->setFlashdata('error', 'Unexpected database error. Please return here and try again.');
+            return view('pages/home');
+        }
         if ($user !== null) {
             $role = null;
             foreach (['admin', 'instructor', 'student'] as $candidate) {
