@@ -42,6 +42,8 @@ $routes->group('myadmin', ['filter' => 'group:admin'], static function (RouteCol
     $routes->post('courses/restore/(:num)', 'AdminCourses::restore/$1');
     $routes->get('change-authentication', 'AdminAuthentication::index');
     $routes->post('change-authentication', 'AdminAuthentication::update');
+    $routes->get('audit-log', 'AdminAudit::index');
+    $routes->get('audit-log/export', 'AdminAudit::export');
 });
 
 $routes->group('instructor', ['filter' => 'group:instructor'], static function (RouteCollection $routes): void {
@@ -67,3 +69,5 @@ $routes->group('student', ['filter' => 'group:student'], static function (RouteC
 $routes->options('ESP32EndPoint', 'ESP32Endpoint::preflight', ['filter' => 'cors']);
 $routes->post('ESP32EndPoint', 'ESP32Endpoint::qrCode', ['filter' => 'cors']);//This endpoint will receive a json id and role [student, instructor].
 $routes->get('tasks/attendance-monitor', 'AttendanceMonitor::run');
+$routes->get('health/database', 'SystemHealth::database');
+$routes->get('maintenance', 'SystemHealth::page');

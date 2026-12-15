@@ -33,6 +33,7 @@ if ($authUser !== null) {
             <a href="<?= site_url('myadmin/courses') ?>">Courses</a>
             <a href="<?= site_url('myadmin/deleted-records') ?>">Deleted Records</a>
             <a href="<?= site_url('myadmin/change-authentication') ?>">Change Authentication</a>
+            <a href="<?= site_url('myadmin/audit-log') ?>">Audit Log</a>
         <?php elseif ($role === 'instructor'): ?>
             <a href="<?= site_url('instructor/attendance') ?>">Students Attendance</a>
             <a href="<?= site_url('instructor/students') ?>">Students</a>

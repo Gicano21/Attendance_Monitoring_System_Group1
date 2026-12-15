@@ -92,6 +92,7 @@ final class PortalPageRoutingTest extends CIUnitTestCase
             '/myadmin/students',
             '/myadmin/deleted-records',
             '/myadmin/deleted-records/students',
+            '/myadmin/audit-log',
             '/instructor/attendance',
             '/instructor/attendance/windows/1',
             '/instructor/attendance/windows/1/2026-12-12',
@@ -99,5 +100,14 @@ final class PortalPageRoutingTest extends CIUnitTestCase
         ] as $path) {
             $this->get($path)->assertRedirect();
         }
+    }
+
+    public function testMaintenancePageIncludesVisibleReturnAction(): void
+    {
+        $response = $this->get('/maintenance');
+        $response->assertOK();
+        $response->assertSee('Temporary maintenance');
+        $response->assertSee('Return to login');
+        $response->assertSee('Check database status');
     }
 }

@@ -390,6 +390,43 @@ select:focus {
 .assignment-list-panel {
   margin-top: 0;
 }
+.audit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.audit-actions .button.is-active {
+  background: #dce8df;
+  color: var(--ink);
+}
+.audit-log-panel .table-wrap {
+  margin-top: 14px;
+}
+.maintenance-panel {
+  width: min(100%, 620px);
+  margin: 8vh auto 0;
+  padding: 28px;
+  border: 3px solid var(--ink);
+  border-radius: 5px;
+  background: var(--paper);
+  box-shadow: 8px 8px 0 var(--ink);
+  text-align: left;
+}
+.maintenance-panel h1 {
+  margin: 8px 0 10px;
+}
+.maintenance-panel p {
+  max-width: 520px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.maintenance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
 .resource-dialog {
   width: min(760px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
@@ -849,6 +886,13 @@ td {
   }
   .resource-list-heading .button {
     width: 100%;
+  }
+  .audit-actions {
+    width: 100%;
+    justify-content: stretch;
+  }
+  .audit-actions .button {
+    flex: 1 1 calc(50% - 8px);
   }
   .page-heading {
     align-items: flex-start;

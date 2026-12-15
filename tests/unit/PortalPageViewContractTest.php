@@ -171,6 +171,7 @@ final class PortalPageViewContractTest extends CIUnitTestCase
 
         $navbar = file_get_contents(APPPATH . 'Views/partials/navbar.php');
         $this->assertStringContainsString('site_url(\'myadmin/deleted-records\')', $navbar);
+        $this->assertStringContainsString('site_url(\'myadmin/audit-log\')', $navbar);
         $this->assertStringNotContainsString('<details class="deleted-records-nav">', $navbar);
 
         $dates = file_get_contents(APPPATH . 'Views/pages/instructor/attendance-dates.php');

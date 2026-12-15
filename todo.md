@@ -34,6 +34,6 @@
 [checked] I need you to test the website/program for UI/UX, Vulnerabilities, and other thing a school website should possess. fix whats wrong what could went wrong and if an unexpected error happen it should go back to where it was previewsly with warning message of unexpected error, then suggest what could be added and how the UI/UX should be to make it better.
 
 Suggestions:
-- Add Playwright or browser smoke tests for mobile navigation, login layout, and every add-record dialog.
-- Add database health monitoring and a friendly maintenance page with a visible return action.
-- Add audit logs and export controls for deleted-record restores and authentication changes.
+[checked] Add Playwright or browser smoke tests for mobile navigation, login layout, and every add-record dialog.
+[checked] Add database health monitoring and a friendly maintenance page with a visible return action.
+[checked] Add audit logs and export controls for deleted-record restores and authentication changes.

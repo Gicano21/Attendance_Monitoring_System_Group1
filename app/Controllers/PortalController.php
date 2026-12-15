@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\PortalIdentityService;
+use App\Services\AuditLogService;
 use App\Libraries\LoginAttemptLimiter;
 use App\Models\AttendanceScheduleModel;
 use App\Models\CourseModel;
@@ -520,6 +521,7 @@ abstract class PortalController extends BaseController
             $accountRole = $resource === 'students' ? 'student' : 'instructor';
             (new PortalIdentityService())->deleteAccount($accountRole, $id);
         }
+        (new AuditLogService())->log('delete', $resource, $id, [], null, $role);
         return redirect()->to($this->landingPath($role, $resource))->with('success', 'Deleted successfully. It can be restored from Deleted records.');
     }
 
@@ -562,6 +564,7 @@ abstract class PortalController extends BaseController
             $accountRole = $resource === 'students' ? 'student' : 'instructor';
             (new PortalIdentityService())->restoreAccount($accountRole, $id);
         }
+        (new AuditLogService())->log('restore', $resource, $id, [], null, 'admin');
         return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
             ->with('success', 'Record restored successfully.');
     }
@@ -819,6 +822,9 @@ abstract class PortalController extends BaseController
         if ($db->transStatus() === false) {
             return redirect()->back()->with('error', 'The password could not be updated. Try again.');
         }
+        (new AuditLogService())->log('authentication_change', $role, $accountId, [
+            'field' => 'password',
+        ], null, $role);
         return redirect()->to($this->landingPath($role))->with('success', 'Password updated.');
     }
 

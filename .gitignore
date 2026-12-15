@@ -90,6 +90,13 @@ php_errors.log
 vendor/
 
 #-------------------------
+# Node / Playwright
+#-------------------------
+node_modules/
+test-results/
+playwright-report/
+
+#-------------------------
 # IDE / Development Files
 #-------------------------
 
