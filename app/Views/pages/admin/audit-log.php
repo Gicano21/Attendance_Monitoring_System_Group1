@@ -10,6 +10,7 @@
             <a class="button button-secondary <?= $action === null ? 'is-active' : '' ?>" href="<?= site_url('myadmin/audit-log') ?>">All</a>
             <a class="button button-secondary <?= $action === 'restore' ? 'is-active' : '' ?>" href="<?= site_url('myadmin/audit-log?action=restore') ?>">Restores</a>
             <a class="button button-secondary <?= $action === 'authentication_change' ? 'is-active' : '' ?>" href="<?= site_url('myadmin/audit-log?action=authentication_change') ?>">Password changes</a>
+            <a class="button button-secondary <?= $action === 'login_lockdown' ? 'is-active' : '' ?>" href="<?= site_url('myadmin/audit-log?action=login_lockdown') ?>">Login lockouts</a>
             <a class="button button-primary" href="<?= site_url('myadmin/audit-log/export' . ($action !== null ? '?action=' . urlencode($action) : '')) ?>">Export CSV</a>
         </div>
     </div>

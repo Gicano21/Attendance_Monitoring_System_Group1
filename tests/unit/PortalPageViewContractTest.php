@@ -174,6 +174,17 @@ final class PortalPageViewContractTest extends CIUnitTestCase
         $this->assertStringContainsString('site_url(\'myadmin/audit-log\')', $navbar);
         $this->assertStringNotContainsString('<details class="deleted-records-nav">', $navbar);
 
+        $auditLog = file_get_contents(APPPATH . 'Views/pages/admin/audit-log.php');
+        $this->assertStringContainsString('Login lockouts', $auditLog);
+
+        $studentCss = file_get_contents(FCPATH . 'css/style.css');
+        $this->assertStringContainsString('.student-profile-panel .student-profile-grid', $studentCss);
+
+        $portalController = file_get_contents(APPPATH . 'Controllers/PortalController.php');
+        $this->assertStringContainsString('$db->transStart()', $portalController);
+        $this->assertStringContainsString('$db->transRollback()', $portalController);
+        $this->assertStringContainsString('login_lockdown', $portalController);
+
         $dates = file_get_contents(APPPATH . 'Views/pages/instructor/attendance-dates.php');
         $students = file_get_contents(APPPATH . 'Views/pages/instructor/attendance-students.php');
         $studentAttendance = file_get_contents(APPPATH . 'Views/pages/student/attendance.php');

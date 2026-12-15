@@ -166,7 +166,35 @@ class PortalIdentityService
             $db->table(config('Auth')->tables['users'])->where('id', $user->id)->update([
                 'deleted_at' => null,
             ]);
+            if ($db->error()['code'] !== 0) {
+                throw new RuntimeException('The restored account could not be reactivated.');
+            }
+            return;
         }
+
+        $account = null;
+        foreach (self::ACCOUNT_TABLES as $entry) {
+            if ($entry['role'] === $role) {
+                $account = $entry;
+                break;
+            }
+        }
+        if ($account === null) {
+            throw new RuntimeException('The restored account role is invalid.');
+        }
+        $db = db_connect();
+        if (!$db->tableExists($account['table'])) {
+            throw new RuntimeException('The restored account table is unavailable.');
+        }
+        $row = $db->table($account['table'])->where($account['id'], $accountId)->get()->getRowArray();
+        if ($row === null) {
+            throw new RuntimeException('The restored account credentials are unavailable.');
+        }
+        $storedPassword = (string) ($row['password'] ?? '');
+        if ($storedPassword === '') {
+            throw new RuntimeException('The restored account credentials are unavailable.');
+        }
+        $this->syncLegacyAccount($role, $accountId, $storedPassword);
     }
 
     private function ensureAccount(string $role, int $accountId, string $password, bool $passwordIsHash): User

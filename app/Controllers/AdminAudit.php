@@ -13,7 +13,7 @@ class AdminAudit extends PortalController
             return redirect()->to('/');
         }
         $action = (string) ($this->request->getGet('action') ?? '');
-        $action = in_array($action, ['restore', 'authentication_change'], true) ? $action : null;
+        $action = in_array($action, ['restore', 'authentication_change', 'login_lockdown'], true) ? $action : null;
         return view('pages/admin/audit-log', [
             'role' => 'admin',
             'page' => 'audit-log',
@@ -29,7 +29,7 @@ class AdminAudit extends PortalController
             return redirect()->to('/');
         }
         $action = (string) ($this->request->getGet('action') ?? '');
-        $action = in_array($action, ['restore', 'authentication_change'], true) ? $action : null;
+        $action = in_array($action, ['restore', 'authentication_change', 'login_lockdown'], true) ? $action : null;
         $rows = (new AuditLogService())->records($action);
 
         $stream = fopen('php://temp', 'w');

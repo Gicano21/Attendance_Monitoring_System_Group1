@@ -48,7 +48,7 @@ class AuditLogService
             return [];
         }
         $builder = $this->db->table('audit_logs');
-        if ($action !== null && in_array($action, ['restore', 'authentication_change'], true)) {
+        if ($action !== null && in_array($action, ['restore', 'authentication_change', 'login_lockdown'], true)) {
             $builder->where('action', $action);
         }
         return $builder->orderBy('created_at', 'DESC')->limit(500)->get()->getResultArray();

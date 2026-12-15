@@ -1435,6 +1435,20 @@ tbody tr:hover {
 }
 
 @media (max-width: 700px) {
+  .student-profile-panel .student-profile-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .student-profile-panel .student-profile-grid div {
+    min-height: 92px;
+    padding: 9px;
+  }
+  .student-profile-panel .student-profile-grid dt {
+    font-size: 10px;
+  }
+  .student-profile-panel .student-profile-grid dd {
+    font-size: 13px;
+    line-height: 1.25;
+  }
   .topbar {
     height: 54px;
     padding: 0 10px;
@@ -1626,5 +1640,8 @@ tbody tr:hover {
   .form-stack {
     gap: 12px;
     margin-top: 16px;
+  }
+  .student-profile-panel .student-profile-grid {
+    gap: 8px;
   }
 }

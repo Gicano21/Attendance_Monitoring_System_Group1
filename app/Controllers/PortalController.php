@@ -12,6 +12,7 @@ use App\Models\InstructorAssignmentModel;
 use App\Models\InstructorModel;
 use App\Models\ProgramModel;
 use App\Models\StudentModel;
+use RuntimeException;
 
 abstract class PortalController extends BaseController
 {
@@ -116,6 +117,7 @@ abstract class PortalController extends BaseController
             $response = redirect()->back()->withInput();
             if ($lockedFor > 0) {
                 session()->set('login_lock_until', time() + $lockedFor);
+                $this->recordLoginLockdown($role, $identifier, $lockedFor);
                 return redirect()->to($this->loginPath($role))->withInput();
             }
 
@@ -137,6 +139,7 @@ abstract class PortalController extends BaseController
             $response = redirect()->back()->withInput();
             if ($lockedFor > 0) {
                 session()->set('login_lock_until', time() + $lockedFor);
+                $this->recordLoginLockdown($role, $identifier, $lockedFor);
                 return redirect()->to($this->loginPath($role))->withInput();
             }
 
@@ -250,6 +253,16 @@ abstract class PortalController extends BaseController
     private function loginPath(string $role): string
     {
         return $role === 'admin' ? 'myadmin' : $role;
+    }
+
+    private function recordLoginLockdown(string $role, string $identifier, int $lockedFor): void
+    {
+        (new AuditLogService())->log('login_lockdown', 'login', null, [
+            'portal' => $role,
+            'identifier' => $identifier,
+            'ip_address' => (string) $this->request->getIPAddress(),
+            'lock_seconds' => $lockedFor,
+        ]);
     }
 
     public function editResource(string $resource, int $id)
@@ -553,16 +566,33 @@ abstract class PortalController extends BaseController
                 ->with('error', 'The selected record is not in Deleted records.');
         }
 
-        db_connect()->table($config['table'])->where($config['primary'], $id)->update([
+        $db = db_connect();
+        $db->transStart();
+        $db->table($config['table'])->where($config['primary'], $id)->update([
             'deleted_at' => null,
         ]);
-        if (db_connect()->error()['code'] !== 0) {
+        if ($db->error()['code'] !== 0) {
+            $db->transComplete();
             return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
                 ->with('error', 'The record could not be restored.');
         }
         if ($resource === 'students' || $resource === 'instructors') {
             $accountRole = $resource === 'students' ? 'student' : 'instructor';
-            (new PortalIdentityService())->restoreAccount($accountRole, $id);
+            try {
+                (new PortalIdentityService())->restoreAccount($accountRole, $id);
+            } catch (RuntimeException $exception) {
+                $db->transRollback();
+                log_message('error', 'Could not restore linked portal account: {message}', [
+                    'message' => $exception->getMessage(),
+                ]);
+                return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
+                    ->with('error', 'The record could not be restored. No changes were applied.');
+            }
+        }
+        $db->transComplete();
+        if ($db->transStatus() === false) {
+            return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
+                ->with('error', 'The record could not be restored. No changes were applied.');
         }
         (new AuditLogService())->log('restore', $resource, $id, [], null, 'admin');
         return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
