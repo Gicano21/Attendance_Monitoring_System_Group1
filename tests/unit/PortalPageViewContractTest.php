@@ -129,6 +129,7 @@ final class PortalPageViewContractTest extends CIUnitTestCase
                 $this->assertStringContainsString('class="resource-dialog"', $html);
                 $this->assertStringContainsString('dialog-eyebrow', $html);
                 $this->assertStringContainsString('data-dialog-close', $html);
+                $this->assertStringContainsString('resource-list-panel', $html);
             }
             if ($role === 'admin' && $page === 'students') {
                 $this->assertStringContainsString('type="checkbox" name="course_ids[]"', $html);

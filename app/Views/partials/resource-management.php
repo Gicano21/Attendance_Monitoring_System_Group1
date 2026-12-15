@@ -77,11 +77,11 @@
 <?php endif ?>
 
 <?php if (!$isEdit): ?>
-    <div class="section-title resource-list-heading">
-        <div><h2>Current <?= esc($config[1]) ?> records</h2><p class="muted">Manage active <?= esc(strtolower($config[1])) ?> records.</p></div>
-        <button class="button button-primary" type="button" data-dialog-open="add-<?= esc($resourceName) ?>-dialog">Add <?= esc(rtrim($config[1], 's')) ?></button>
-    </div>
-    <section class="panel table-panel">
+    <section class="panel table-panel resource-list-panel">
+        <div class="section-title resource-list-heading">
+            <div><h2>Current <?= esc($config[1]) ?> records</h2><p class="muted">Manage active <?= esc(strtolower($config[1])) ?> records.</p></div>
+            <button class="button button-primary" type="button" data-dialog-open="add-<?= esc($resourceName) ?>-dialog">Add <?= esc(rtrim($config[1], 's')) ?></button>
+        </div>
         <div class="table-wrap"><table>
             <thead><tr><th>ID</th><?php foreach ($columns as $field): ?><th><?= esc($labels[$field]) ?></th><?php endforeach ?><th>Actions</th></tr></thead>
             <tbody>
@@ -163,12 +163,6 @@
 <?php endif ?>
 
 <?php if ($resourceName === 'instructors'): ?>
-    <?php if (!$isEdit): ?>
-    <div class="section-title resource-list-heading">
-        <div><h2>Instructor assignments</h2><p class="muted">Manage program and course assignments.</p></div>
-        <button class="button button-primary" type="button" data-dialog-open="assign-instructor-dialog">Assign an Instructor</button>
-    </div>
-    <?php endif ?>
     <?php if ($isEdit): ?>
     <section class="panel">
         <h2>Program/Course assignments</h2>
@@ -223,8 +217,13 @@
         <?php endif ?>
     </dialog>
     <?php endif ?>
-    <section class="panel table-panel">
-        <div class="section-title"><h2>Current instructor assignments</h2></div>
+    <section class="panel table-panel resource-list-panel assignment-list-panel">
+        <div class="section-title resource-list-heading">
+            <div><h2>Instructor assignments</h2><p class="muted">Manage program and course assignments.</p></div>
+            <?php if (!$isEdit): ?>
+            <button class="button button-primary" type="button" data-dialog-open="assign-instructor-dialog">Assign an Instructor</button>
+            <?php endif ?>
+        </div>
         <div class="table-wrap"><table><thead><tr><th>Instructor</th><th>Level</th><th>Program</th><th>Course</th><th>Year level</th><th>Semester</th><th>Section</th><th>Actions</th></tr></thead><tbody>
             <?php foreach ($assignments as $assignment): ?><tr><td><?= esc($assignment['first_name'] . ' ' . $assignment['last_name']) ?></td><td><?= esc($assignment['instructor_level']) ?></td><td><?= esc($assignment['program_acronym']) ?></td><td><?= esc($assignment['course_acronym']) ?></td><td><?= esc($assignment['year'] ?? 'Unassigned') ?></td><td><?= esc($assignment['semester'] ?? 'Unassigned') ?></td><td><?= esc($assignment['section'] ?? 'Unassigned') ?></td><td><form method="post" action="<?= site_url('myadmin/assignments/delete/' . $assignment['faculty_id']) ?>" onsubmit="return confirm('Remove this assignment?')"><?= csrf_field() ?><?php if ($isEdit): ?><input type="hidden" name="instructor_id" value="<?= esc($record['instructor_id']) ?>"><input type="hidden" name="return_to" value="edit"><?php endif ?><button type="submit" class="text-button text-danger">Remove</button></form></td></tr><?php endforeach ?>
             <?php if ($assignments === []): ?><tr><td colspan="8" class="empty">No instructor assignments yet.</td></tr><?php endif ?>

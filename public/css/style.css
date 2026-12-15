@@ -375,6 +375,21 @@ select:focus {
 .resource-list-heading {
   margin: 0 0 12px;
 }
+.resource-list-panel {
+  overflow: hidden;
+  padding: 16px;
+}
+.resource-list-panel .resource-list-heading {
+  min-height: 68px;
+  margin: -16px -16px 14px;
+  padding: 12px 16px;
+}
+.resource-list-panel .table-wrap {
+  margin: 0;
+}
+.assignment-list-panel {
+  margin-top: 0;
+}
 .resource-dialog {
   width: min(760px, calc(100vw - 32px));
   max-height: calc(100vh - 32px);
@@ -828,6 +843,12 @@ td {
   .resource-list-heading,
   .attendance-detail-panel .section-title {
     align-items: stretch;
+  }
+  .resource-list-heading {
+    flex-direction: column;
+  }
+  .resource-list-heading .button {
+    width: 100%;
   }
   .page-heading {
     align-items: flex-start;
