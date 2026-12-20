@@ -38,3 +38,4 @@ Suggestions:
 [checked] Add database health monitoring and a friendly maintenance page with a visible return action.
 [checked] Add audit logs and export controls for deleted-record restores and authentication changes.
 [checked] Fix deleted-record restore rollback/account reactivation and log login lockout security events.
+[checked] Store the previous authentication password hash and add individual audit-log password rollback actions.

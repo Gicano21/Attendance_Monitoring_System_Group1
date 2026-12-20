@@ -44,6 +44,7 @@ $routes->group('myadmin', ['filter' => 'group:admin'], static function (RouteCol
     $routes->post('change-authentication', 'AdminAuthentication::update');
     $routes->get('audit-log', 'AdminAudit::index');
     $routes->get('audit-log/export', 'AdminAudit::export');
+    $routes->post('audit-log/authentication/(:num)/restore', 'AdminAudit::restoreAuthentication/$1');
 });
 
 $routes->group('instructor', ['filter' => 'group:instructor'], static function (RouteCollection $routes): void {

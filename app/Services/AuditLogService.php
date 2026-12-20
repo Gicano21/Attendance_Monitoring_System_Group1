@@ -18,7 +18,8 @@ class AuditLogService
         ?int $entityId = null,
         array $details = [],
         ?int $actorId = null,
-        ?string $actorRole = null
+        ?string $actorRole = null,
+        ?string $previousPasswordHash = null
     ): void {
         try {
             if (!$this->db->tableExists('audit_logs')) {
@@ -26,7 +27,7 @@ class AuditLogService
             }
             $authSessionField = config('Auth')->sessionConfig['field'];
             $session = session($authSessionField) ?? [];
-            $this->db->table('audit_logs')->insert([
+            $row = [
                 'actor_id' => $actorId ?? ($session['id'] ?? null),
                 'actor_role' => $actorRole,
                 'action' => $action,
@@ -34,7 +35,11 @@ class AuditLogService
                 'entity_id' => $entityId,
                 'details' => $details === [] ? null : json_encode($details, JSON_UNESCAPED_SLASHES),
                 'created_at' => date('Y-m-d H:i:s'),
-            ]);
+            ];
+            if ($this->db->fieldExists('previous_password_hash', 'audit_logs')) {
+                $row['previous_password_hash'] = $previousPasswordHash;
+            }
+            $this->db->table('audit_logs')->insert($row);
         } catch (Throwable $exception) {
             log_message('error', 'Could not write audit log: {message}', [
                 'message' => $exception->getMessage(),

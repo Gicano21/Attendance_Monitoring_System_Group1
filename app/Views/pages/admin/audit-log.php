@@ -16,7 +16,7 @@
     </div>
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Timestamp</th><th>Action</th><th>Record / account</th><th>Actor</th><th>Details</th></tr></thead>
+            <thead><tr><th>Timestamp</th><th>Action</th><th>Record / account</th><th>Actor</th><th>Details</th><th>Security action</th></tr></thead>
             <tbody>
             <?php foreach ($records as $record): ?>
                 <tr>
@@ -25,9 +25,25 @@
                     <td><?= esc($record['entity_type'] . ' #' . ($record['entity_id'] ?? '-')) ?></td>
                     <td><?= esc($record['actor_role'] ? ucfirst($record['actor_role']) . ' #' . ($record['actor_id'] ?? '-') : 'System') ?></td>
                     <td><?= esc($record['details'] ?: '-') ?></td>
+                    <td>
+                        <?php if ($record['action'] === 'authentication_change'): ?>
+                            <?php if (!empty($record['restored_at'])): ?>
+                                <span class="muted">Restored <?= esc($record['restored_at']) ?></span>
+                            <?php elseif (!empty($record['previous_password_hash'])): ?>
+                                <form method="post" action="<?= site_url('myadmin/audit-log/authentication/' . $record['audit_id'] . '/restore') ?>" onsubmit="return confirm('Restore the password from before this authentication change?')">
+                                    <?= csrf_field() ?>
+                                    <button class="text-button" type="submit">Restore password</button>
+                                </form>
+                            <?php else: ?>
+                                <span class="muted">No rollback password</span>
+                            <?php endif ?>
+                        <?php else: ?>
+                            -
+                        <?php endif ?>
+                    </td>
                 </tr>
             <?php endforeach ?>
-            <?php if ($records === []): ?><tr><td colspan="5" class="empty">No audit records yet.</td></tr><?php endif ?>
+            <?php if ($records === []): ?><tr><td colspan="6" class="empty">No audit records yet.</td></tr><?php endif ?>
             </tbody>
         </table>
     </div>

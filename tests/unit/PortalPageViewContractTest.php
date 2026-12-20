@@ -176,6 +176,15 @@ final class PortalPageViewContractTest extends CIUnitTestCase
 
         $auditLog = file_get_contents(APPPATH . 'Views/pages/admin/audit-log.php');
         $this->assertStringContainsString('Login lockouts', $auditLog);
+        $this->assertStringContainsString('Restore password', $auditLog);
+        $this->assertStringContainsString('audit-log/authentication/', $auditLog);
+
+        $auditRoutes = file_get_contents(APPPATH . 'Config/Routes.php');
+        $this->assertStringContainsString('audit-log/authentication/(:num)/restore', $auditRoutes);
+
+        $auditMigration = file_get_contents(APPPATH . 'Database/Migrations/2026-12-20-000001_AddAuthenticationRollbackToAuditLog.php');
+        $this->assertStringContainsString('previous_password_hash', $auditMigration);
+        $this->assertStringContainsString('restored_at', $auditMigration);
 
         $studentCss = file_get_contents(FCPATH . 'css/style.css');
         $this->assertStringContainsString('.student-profile-panel .student-profile-grid', $studentCss);

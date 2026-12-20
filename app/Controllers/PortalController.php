@@ -854,7 +854,7 @@ abstract class PortalController extends BaseController
         }
         (new AuditLogService())->log('authentication_change', $role, $accountId, [
             'field' => 'password',
-        ], null, $role);
+        ], null, $role, $passwordHash);
         return redirect()->to($this->landingPath($role))->with('success', 'Password updated.');
     }
 
