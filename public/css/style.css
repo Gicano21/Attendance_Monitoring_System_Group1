@@ -1384,11 +1384,11 @@ tbody tr:hover {
 }
 
 .login-layout {
-  width: min(100%, 980px);
+  width: min(100%, 1040px);
   display: grid;
-  grid-template-columns: minmax(300px, 0.95fr) minmax(350px, 460px);
+  grid-template-columns: minmax(320px, 0.95fr) minmax(380px, 500px);
   align-items: center;
-  gap: 48px;
+  gap: 36px;
 }
 
 .account-layout .login-panel {
@@ -1397,26 +1397,43 @@ tbody tr:hover {
 
 .account-panel .role-grid {
   grid-template-columns: 1fr;
-  margin-top: 24px;
+  margin-top: 20px;
 }
 
 .account-panel .role-card {
-  min-height: 82px;
-  padding: 16px;
+  min-height: 92px;
+  padding: 18px;
+}
+
+.account-panel h1 {
+  font-size: 34px;
+  line-height: 1.08;
+}
+
+.account-panel .muted {
+  font-size: 15px;
+}
+
+.account-panel .role-card strong {
+  font-size: 18px;
+}
+
+.account-panel .role-card small {
+  font-size: 14px;
 }
 
 .login-brand {
   display: grid;
   justify-items: center;
   text-align: center;
-  padding: 28px 20px;
+  padding: 12px 20px;
   color: var(--paper);
 }
 
 .login-brand .login-logo {
-  width: 210px;
-  height: 210px;
-  margin: 0 0 24px;
+  width: 238px;
+  height: 238px;
+  margin: 0 0 18px;
   border-width: 2px;
   border-color: rgba(255, 253, 245, 0.65);
   background: rgba(131, 255, 249, 0.30);
@@ -1424,14 +1441,55 @@ tbody tr:hover {
 }
 
 .login-brand p {
-  margin: 8px 0 0;
-  font-size: 20px;
+  margin: 6px 0 0;
+  font-size: 24px;
   font-weight: 800;
   letter-spacing: -0.02em;
 }
 
 .login-brand .eyebrow {
-  color: #000000;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--paper);
+  font-size: 25px;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+@media (max-width: 900px) {
+  .login-layout {
+    width: 100%;
+    max-width: 520px;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .login-brand {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 18px;
+    justify-items: start;
+    text-align: left;
+    padding: 8px 4px;
+  }
+  .login-brand .login-logo {
+    width: 158px;
+    height: 158px;
+    margin: 0;
+  }
+  .login-brand .eyebrow {
+    font-size: 21px;
+  }
+  .login-brand p {
+    font-size: 20px;
+  }
+  .account-layout .login-panel {
+    max-width: 520px;
+  }
 }
 
 @media (max-width: 700px) {
@@ -1598,41 +1656,63 @@ tbody tr:hover {
   }
   .public-main {
     min-height: calc(100vh - 54px);
-    padding: 18px 12px 24px;
+    padding: 12px 12px 18px;
   }
   .login-layout {
     width: 100%;
-    max-width: 440px;
+    max-width: 520px;
     grid-template-columns: 1fr;
-    gap: 10px;
+    gap: 8px;
   }
   .login-brand {
     grid-template-columns: auto 1fr;
     align-items: center;
-    gap: 12px;
+    gap: 14px;
     justify-items: start;
     text-align: left;
-    padding: 6px 4px;
+    padding: 4px;
   }
   .login-brand .login-logo {
-    width: 64px;
-    height: 64px;
+    width: 92px;
+    height: 92px;
     margin: 0;
-    border-width: 3px;
-    box-shadow: 4px 4px 0 var(--ink);
+    border-width: 2px;
+    box-shadow: 5px 5px 0 var(--ink);
   }
   .login-brand p {
-    font-size: 14px;
+    font-size: 17px;
+    line-height: 1.15;
+  }
+  .login-brand .eyebrow {
+    font-size: 18px;
+    line-height: 1.1;
   }
   .login-panel,
   .account-layout .login-panel {
     width: 100%;
   }
   .login-panel {
-    padding: 18px 16px;
+    padding: 16px;
   }
+  .account-panel h1,
   .login-panel h1 {
-    font-size: 23px;
+    font-size: 26px;
+  }
+  .account-panel .muted {
+    font-size: 14px;
+  }
+  .account-panel .role-grid {
+    margin-top: 14px;
+  }
+  .account-panel .role-card {
+    min-height: 86px;
+    padding: 14px;
+  }
+  .account-panel .role-card strong {
+    font-size: 17px;
+  }
+  .account-panel .role-card small {
+    font-size: 13px;
   }
   .back-link {
     margin-bottom: 16px;
