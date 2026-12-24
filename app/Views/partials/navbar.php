@@ -20,7 +20,13 @@ if ($authUser !== null) {
             <span></span><span></span><span></span>
         </button>
         <div class="topbar-user">
-            <span><?= esc(session()->get('display_name')) ?></span>
+            <?php if ($role === 'student'): ?>
+                <a class="profile-link" href="<?= site_url('student/profile') ?>"><?= esc(session()->get('display_name')) ?></a>
+            <?php elseif ($role === 'instructor'): ?>
+                <a class="profile-link" href="<?= site_url('instructor/profile') ?>"><?= esc(session()->get('display_name')) ?></a>
+            <?php else: ?>
+                <span><?= esc(session()->get('display_name')) ?></span>
+            <?php endif ?>
             <a class="signout" href="<?= site_url('logout') ?>">Sign out</a>
         </div>
     </header>
@@ -31,7 +37,9 @@ if ($authUser !== null) {
             <a href="<?= site_url('myadmin/students') ?>">Enrolled Students</a>
             <a href="<?= site_url('myadmin/programs') ?>">Programs</a>
             <a href="<?= site_url('myadmin/courses') ?>">Courses</a>
+            <a href="<?= site_url('myadmin/deleted-records') ?>">Deleted Records</a>
             <a href="<?= site_url('myadmin/change-authentication') ?>">Change Authentication</a>
+            <a href="<?= site_url('myadmin/audit-log') ?>">Audit Log</a>
         <?php elseif ($role === 'instructor'): ?>
             <a href="<?= site_url('instructor/attendance') ?>">Students Attendance</a>
             <a href="<?= site_url('instructor/students') ?>">Students</a>
@@ -41,6 +49,7 @@ if ($authUser !== null) {
             <a href="<?= site_url('student/attendance') ?>">Show Attendance</a>
             <a href="<?= site_url('student/change-authentication') ?>">Change Authentication</a>
         <?php endif ?>
+        <a class="nav-signout" href="<?= site_url('logout') ?>">Sign out</a>
     </nav>
     </div>
 <?php endif ?>

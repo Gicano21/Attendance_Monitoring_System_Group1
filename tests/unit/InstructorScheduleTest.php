@@ -3,6 +3,8 @@
 use CodeIgniter\Database\BaseConnection;
 use CodeIgniter\Test\CIUnitTestCase;
 use CodeIgniter\Test\FeatureTestTrait;
+use CodeIgniter\Shield\Entities\User;
+use CodeIgniter\Shield\Test\AuthenticationTesting;
 
 /**
  * @internal
@@ -10,6 +12,7 @@ use CodeIgniter\Test\FeatureTestTrait;
 final class InstructorScheduleTest extends CIUnitTestCase
 {
     use FeatureTestTrait;
+    use AuthenticationTesting;
 
     private BaseConnection $portalDb;
 
@@ -19,6 +22,23 @@ final class InstructorScheduleTest extends CIUnitTestCase
         $this->portalDb = \Config\Database::connect('tests');
         $this->dropTables();
 
+        $this->createTable('settings', [
+            'id' => ['type' => 'INT', 'constraint' => 10, 'auto_increment' => true],
+            'class' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'key' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'value' => ['type' => 'TEXT', 'null' => true],
+            'type' => ['type' => 'VARCHAR', 'constraint' => 31],
+            'context' => ['type' => 'VARCHAR', 'constraint' => 255, 'null' => true],
+        ], 'id');
+        $this->createTable('auth_remember_tokens', [
+            'id' => ['type' => 'INT', 'constraint' => 10, 'auto_increment' => true],
+            'user_id' => ['type' => 'INT', 'constraint' => 10],
+            'selector' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'hashedValidator' => ['type' => 'VARCHAR', 'constraint' => 255],
+            'expires' => ['type' => 'DATETIME'],
+            'created_at' => ['type' => 'DATETIME', 'null' => true],
+            'updated_at' => ['type' => 'DATETIME', 'null' => true],
+        ], 'id');
         $this->createTable('faculty', [
             'faculty_id' => ['type' => 'INT', 'constraint' => 10],
             'instructor_id' => ['type' => 'INT', 'constraint' => 10],
@@ -100,6 +120,10 @@ final class InstructorScheduleTest extends CIUnitTestCase
 
     private function postSchedule(int $day, string $start, string $end): void
     {
+        $user = new User(['id' => 1, 'username' => 'instructor_1']);
+        $user->setGroupsCache(['instructor']);
+        $this->actingAs($user);
+
         $payload = [
             'faculty_id' => 1,
             'program_id' => 1,
@@ -125,7 +149,7 @@ final class InstructorScheduleTest extends CIUnitTestCase
     private function dropTables(): void
     {
         $forge = \Config\Database::forge('tests');
-        foreach (['attendance_schedules', 'courses', 'courses_assignment', 'programs', 'programs_assignment', 'faculty'] as $table) {
+        foreach (['attendance_schedules', 'courses', 'courses_assignment', 'programs', 'programs_assignment', 'faculty', 'settings', 'auth_remember_tokens'] as $table) {
             $forge->dropTable($table, true);
         }
     }

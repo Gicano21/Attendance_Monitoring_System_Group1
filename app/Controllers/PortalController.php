@@ -3,6 +3,7 @@
 namespace App\Controllers;
 
 use App\Services\PortalIdentityService;
+use App\Services\AuditLogService;
 use App\Libraries\LoginAttemptLimiter;
 use App\Models\AttendanceScheduleModel;
 use App\Models\CourseModel;
@@ -11,6 +12,7 @@ use App\Models\InstructorAssignmentModel;
 use App\Models\InstructorModel;
 use App\Models\ProgramModel;
 use App\Models\StudentModel;
+use RuntimeException;
 
 abstract class PortalController extends BaseController
 {
@@ -115,6 +117,7 @@ abstract class PortalController extends BaseController
             $response = redirect()->back()->withInput();
             if ($lockedFor > 0) {
                 session()->set('login_lock_until', time() + $lockedFor);
+                $this->recordLoginLockdown($role, $identifier, $lockedFor);
                 return redirect()->to($this->loginPath($role))->withInput();
             }
 
@@ -136,6 +139,7 @@ abstract class PortalController extends BaseController
             $response = redirect()->back()->withInput();
             if ($lockedFor > 0) {
                 session()->set('login_lock_until', time() + $lockedFor);
+                $this->recordLoginLockdown($role, $identifier, $lockedFor);
                 return redirect()->to($this->loginPath($role))->withInput();
             }
 
@@ -186,6 +190,9 @@ abstract class PortalController extends BaseController
             $data['records'] = $this->attendanceRecords();
         } elseif ($page === 'attendance') {
             $data['records'] = $this->attendanceRecords($role, $userId);
+            if ($role === 'student') {
+                $data['studentProfile'] = $this->studentProfile($userId);
+            }
             if ($role === 'instructor') {
                 $data['recordsTitle'] = 'Your students\' attendance';
                 $data['recordsDescription'] = 'Student scans are limited to students enrolled in your scheduled program and course. Your own scans are included.';
@@ -246,6 +253,16 @@ abstract class PortalController extends BaseController
     private function loginPath(string $role): string
     {
         return $role === 'admin' ? 'myadmin' : $role;
+    }
+
+    private function recordLoginLockdown(string $role, string $identifier, int $lockedFor): void
+    {
+        (new AuditLogService())->log('login_lockdown', 'login', null, [
+            'portal' => $role,
+            'identifier' => $identifier,
+            'ip_address' => (string) $this->request->getIPAddress(),
+            'lock_seconds' => $lockedFor,
+        ]);
     }
 
     public function editResource(string $resource, int $id)
@@ -517,6 +534,7 @@ abstract class PortalController extends BaseController
             $accountRole = $resource === 'students' ? 'student' : 'instructor';
             (new PortalIdentityService())->deleteAccount($accountRole, $id);
         }
+        (new AuditLogService())->log('delete', $resource, $id, [], null, $role);
         return redirect()->to($this->landingPath($role, $resource))->with('success', 'Deleted successfully. It can be restored from Deleted records.');
     }
 
@@ -525,6 +543,14 @@ abstract class PortalController extends BaseController
         if ($this->authenticatedRole() !== 'admin') {
             return redirect()->to('/');
         }
+
+        $returnTo = (string) $this->request->getPost('return_to');
+        $deletedRecordsPath = in_array($returnTo, [
+            'deleted-records/instructors',
+            'deleted-records/students',
+            'deleted-records/programs',
+            'deleted-records/courses',
+        ], true) ? 'myadmin/' . $returnTo : null;
 
         $config = self::RESOURCE_FIELDS[$resource] ?? null;
         if ($config === null) {
@@ -536,22 +562,40 @@ abstract class PortalController extends BaseController
             ->where($config['table'] . '.deleted_at IS NOT NULL')
             ->get()->getRowArray();
         if ($deleted === null) {
-            return redirect()->to($this->landingPath('admin', $resource))
+            return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
                 ->with('error', 'The selected record is not in Deleted records.');
         }
 
-        db_connect()->table($config['table'])->where($config['primary'], $id)->update([
+        $db = db_connect();
+        $db->transStart();
+        $db->table($config['table'])->where($config['primary'], $id)->update([
             'deleted_at' => null,
         ]);
-        if (db_connect()->error()['code'] !== 0) {
-            return redirect()->to($this->landingPath('admin', $resource))
+        if ($db->error()['code'] !== 0) {
+            $db->transComplete();
+            return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
                 ->with('error', 'The record could not be restored.');
         }
         if ($resource === 'students' || $resource === 'instructors') {
             $accountRole = $resource === 'students' ? 'student' : 'instructor';
-            (new PortalIdentityService())->restoreAccount($accountRole, $id);
+            try {
+                (new PortalIdentityService())->restoreAccount($accountRole, $id);
+            } catch (RuntimeException $exception) {
+                $db->transRollback();
+                log_message('error', 'Could not restore linked portal account: {message}', [
+                    'message' => $exception->getMessage(),
+                ]);
+                return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
+                    ->with('error', 'The record could not be restored. No changes were applied.');
+            }
         }
-        return redirect()->to($this->landingPath('admin', $resource))
+        $db->transComplete();
+        if ($db->transStatus() === false) {
+            return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
+                ->with('error', 'The record could not be restored. No changes were applied.');
+        }
+        (new AuditLogService())->log('restore', $resource, $id, [], null, 'admin');
+        return redirect()->to($deletedRecordsPath ?? $this->landingPath('admin', $resource))
             ->with('success', 'Record restored successfully.');
     }
 
@@ -808,7 +852,92 @@ abstract class PortalController extends BaseController
         if ($db->transStatus() === false) {
             return redirect()->back()->with('error', 'The password could not be updated. Try again.');
         }
+        (new AuditLogService())->log('authentication_change', $role, $accountId, [
+            'field' => 'password',
+        ], null, $role, $passwordHash);
         return redirect()->to($this->landingPath($role))->with('success', 'Password updated.');
+    }
+
+    protected function studentProfile(int $studentId): array
+    {
+        $db = db_connect();
+        $student = $db->table('students')
+            ->where('student_id', $studentId)
+            ->where('deleted_at', null)
+            ->get()
+            ->getRowArray();
+        if ($student === null) {
+            return [];
+        }
+
+        $profile = $student;
+        $profile['name'] = trim(implode(' ', array_filter([
+            $student['first_name'] ?? '',
+            $student['middle_name'] ?? '',
+            $student['last_name'] ?? '',
+            $student['extension_name'] ?? '',
+        ])));
+        $profile['courses'] = [];
+
+        if (!$db->tableExists('enrolments')
+            || !$db->tableExists('courses_assignment')
+            || !$db->tableExists('courses')) {
+            return $profile;
+        }
+
+        $enrolments = $db->table('enrolments e')
+            ->select('p.program_acronym, p.program, y.year, sem.semester, sec.section, c.course_acronym, c.course')
+            ->join('programs p', 'p.program_id = e.program_id', 'left')
+            ->join('year y', 'y.year_id = e.year_id', 'left')
+            ->join('semesters sem', 'sem.semester_id = e.semester_id', 'left')
+            ->join('sections sec', 'sec.sections_id = e.section_id', 'left')
+            ->join('courses_assignment ca', 'ca.assigned_course_id = e.assigned_course_id', 'left')
+            ->join('courses c', 'c.course_id = ca.course_id', 'left')
+            ->where('e.student_id', $studentId)
+            ->orderBy('c.course_acronym', 'ASC')
+            ->get()
+            ->getResultArray();
+
+        if ($enrolments !== []) {
+            $first = $enrolments[0];
+            $profile['program_acronym'] = $first['program_acronym'] ?? '';
+            $profile['program'] = $first['program'] ?? '';
+            $profile['year'] = $first['year'] ?? '';
+            $profile['semester'] = $first['semester'] ?? '';
+            $profile['section'] = $first['section'] ?? '';
+
+            foreach ($enrolments as $enrolment) {
+                $course = trim(($enrolment['course_acronym'] ?? '') . ' ' . ($enrolment['course'] ?? ''));
+                if ($course !== '' && !in_array($course, $profile['courses'], true)) {
+                    $profile['courses'][] = $course;
+                }
+            }
+        }
+
+        return $profile;
+    }
+
+    protected function instructorProfile(int $instructorId): array
+    {
+        $db = db_connect();
+        $instructor = $db->table('instructors')
+            ->where('instructor_id', $instructorId)
+            ->where('deleted_at', null)
+            ->get()
+            ->getRowArray();
+        if ($instructor === null) {
+            return [];
+        }
+
+        $profile = $instructor;
+        $profile['name'] = trim(implode(' ', array_filter([
+            $instructor['first_name'] ?? '',
+            $instructor['middle_name'] ?? '',
+            $instructor['last_name'] ?? '',
+            $instructor['extension_name'] ?? '',
+        ])));
+        $profile['assignments'] = $this->facultyAssignments($instructorId);
+        return $profile;
     }
 
     private function attendanceRecords(?string $role = null, ?int $id = null): array
@@ -1069,7 +1198,7 @@ abstract class PortalController extends BaseController
         ];
     }
 
-    private function authenticatedRole(): ?string
+    protected function authenticatedRole(): ?string
     {
         $user = auth()->user();
         if ($user === null || preg_match('/^(admin|instructor|student)_([1-9]\d*)$/', (string) $user->username, $matches) !== 1) {
@@ -1079,7 +1208,7 @@ abstract class PortalController extends BaseController
         return $user->inGroup($matches[1]) ? $matches[1] : null;
     }
 
-    private function authenticatedAccountId(): int
+    protected function authenticatedAccountId(): int
     {
         $user = auth()->user();
         if ($user === null || preg_match('/^(admin|instructor|student)_([1-9]\d*)$/', (string) $user->username, $matches) !== 1) {
@@ -1094,7 +1223,7 @@ abstract class PortalController extends BaseController
      *
      * @return array<string, mixed>
      */
-    private function dashboardViewData(string $role, string $page, string $title): array
+    protected function dashboardViewData(string $role, string $page, string $title): array
     {
         return [
             'role' => $role,

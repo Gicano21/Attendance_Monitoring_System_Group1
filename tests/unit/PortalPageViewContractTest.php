@@ -97,6 +97,15 @@ final class PortalPageViewContractTest extends CIUnitTestCase
                 ]];
             }
             if ($role === 'instructor' && $page === 'attendance') {
+                $data['rows'] = [[
+                    'schedule_id' => 1,
+                    'day_of_week' => 6,
+                    'schedule_date' => '2026-12-12',
+                    'starts_at' => '13:00:00',
+                    'ends_at' => '14:00:00',
+                    'program_acronym' => 'BSIT',
+                    'course_acronym' => 'IT',
+                ]];
                 $data['recordsTitle'] = 'Your students\' attendance';
                 $data['recordsDescription'] = 'Student scans are limited to students enrolled in your scheduled program and course. Your own scans are included.';
                 $data['records'] = [[
@@ -114,6 +123,14 @@ final class PortalPageViewContractTest extends CIUnitTestCase
             $html = view($view, $data);
             $this->assertIsString($html);
             $this->assertStringContainsString(ucfirst($page), $html);
+            if ($role === 'admin' && in_array($page, ['students', 'instructors', 'programs', 'courses'], true)) {
+                $this->assertStringContainsString('data-dialog-open=', $html);
+                $this->assertStringContainsString('<dialog ', $html);
+                $this->assertStringContainsString('class="resource-dialog"', $html);
+                $this->assertStringContainsString('dialog-eyebrow', $html);
+                $this->assertStringContainsString('data-dialog-close', $html);
+                $this->assertStringContainsString('resource-list-panel', $html);
+            }
             if ($role === 'admin' && $page === 'students') {
                 $this->assertStringContainsString('type="checkbox" name="course_ids[]"', $html);
                 $this->assertStringContainsString('CS101', $html);
@@ -137,8 +154,58 @@ final class PortalPageViewContractTest extends CIUnitTestCase
                 $this->assertStringContainsString('Your students\' attendance', $html);
                 $this->assertStringContainsString('Student Example', $html);
                 $this->assertStringNotContainsString('Student #9', $html);
+                $this->assertStringContainsString('attendance-window-grid', $html);
+                $this->assertStringContainsString('View dates', $html);
             }
         }
+    }
+
+    public function testAttendanceAndDeletedRecordViewsIncludeNavigationContract(): void
+    {
+        $controller = (new ReflectionClass(StudentAttendance::class))->newInstanceWithoutConstructor();
+        $roleMethod = new ReflectionMethod(PortalController::class, 'authenticatedRole');
+        $accountMethod = new ReflectionMethod(PortalController::class, 'authenticatedAccountId');
+
+        $this->assertTrue($roleMethod->isProtected());
+        $this->assertTrue($accountMethod->isProtected());
+
+        $navbar = file_get_contents(APPPATH . 'Views/partials/navbar.php');
+        $this->assertStringContainsString('site_url(\'myadmin/deleted-records\')', $navbar);
+        $this->assertStringContainsString('site_url(\'myadmin/audit-log\')', $navbar);
+        $this->assertStringNotContainsString('<details class="deleted-records-nav">', $navbar);
+
+        $auditLog = file_get_contents(APPPATH . 'Views/pages/admin/audit-log.php');
+        $this->assertStringContainsString('Login lockouts', $auditLog);
+        $this->assertStringContainsString('Restore password', $auditLog);
+        $this->assertStringContainsString('audit-log/authentication/', $auditLog);
+
+        $auditRoutes = file_get_contents(APPPATH . 'Config/Routes.php');
+        $this->assertStringContainsString('audit-log/authentication/(:num)/restore', $auditRoutes);
+
+        $auditMigration = file_get_contents(APPPATH . 'Database/Migrations/2026-12-20-000001_AddAuthenticationRollbackToAuditLog.php');
+        $this->assertStringContainsString('previous_password_hash', $auditMigration);
+        $this->assertStringContainsString('restored_at', $auditMigration);
+
+        $studentCss = file_get_contents(FCPATH . 'css/style.css');
+        $this->assertStringContainsString('.student-profile-panel .student-profile-grid', $studentCss);
+
+        $portalController = file_get_contents(APPPATH . 'Controllers/PortalController.php');
+        $this->assertStringContainsString('$db->transStart()', $portalController);
+        $this->assertStringContainsString('$db->transRollback()', $portalController);
+        $this->assertStringContainsString('login_lockdown', $portalController);
+
+        $dates = file_get_contents(APPPATH . 'Views/pages/instructor/attendance-dates.php');
+        $students = file_get_contents(APPPATH . 'Views/pages/instructor/attendance-students.php');
+        $studentAttendance = file_get_contents(APPPATH . 'Views/pages/student/attendance.php');
+        $this->assertStringContainsString('aria-label="Attendance date pages"', $dates);
+        $this->assertStringContainsString('aria-label="Student attendance pages"', $students);
+        $this->assertStringContainsString('Select a date to view the students who attended this schedule.', $dates);
+        $this->assertStringContainsString('No students attended this schedule on the selected date.', $students);
+        $this->assertStringContainsString('Student information', $studentAttendance);
+        $this->assertStringContainsString('Verify that this account belongs to you.', $studentAttendance);
+        $this->assertStringContainsString('Student ID', $studentAttendance);
+        $this->assertStringContainsString('Year level', $studentAttendance);
+        $this->assertStringContainsString('Courses', $studentAttendance);
     }
 
     public function testAdminInstructorEditPageIncludesRelatedAssignments(): void

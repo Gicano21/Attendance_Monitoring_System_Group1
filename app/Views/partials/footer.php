@@ -18,7 +18,7 @@
         <span>Ivan Omega Cruz</span>
         <span>Jericho Abejuela Mediona</span>
         <span>Gian Carlo Nolasco</span>
-        <span>Git Copilot</span>
+        <span>Github Copilot</span>
       </div>
     </div>
   </div>
