@@ -48,6 +48,7 @@ $routes->group('myadmin', ['filter' => 'group:admin'], static function (RouteCol
 });
 
 $routes->group('instructor', ['filter' => 'group:instructor'], static function (RouteCollection $routes): void {
+    $routes->get('profile', 'InstructorProfile::index');
     $routes->get('attendance', 'InstructorAttendance::index');
     $routes->get('attendance/windows/(:num)', 'InstructorAttendance::dates/$1');
     $routes->get('attendance/windows/(:num)/(:segment)', 'InstructorAttendance::students/$1/$2');
@@ -62,6 +63,7 @@ $routes->group('instructor', ['filter' => 'group:instructor'], static function (
 });
 
 $routes->group('student', ['filter' => 'group:student'], static function (RouteCollection $routes): void {
+    $routes->get('profile', 'StudentProfile::index');
     $routes->get('attendance', 'StudentAttendance::index');
     $routes->get('change-authentication', 'StudentAuthentication::index');
     $routes->post('change-authentication', 'StudentAuthentication::update');

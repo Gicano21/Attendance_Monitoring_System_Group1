@@ -858,7 +858,7 @@ abstract class PortalController extends BaseController
         return redirect()->to($this->landingPath($role))->with('success', 'Password updated.');
     }
 
-    private function studentProfile(int $studentId): array
+    protected function studentProfile(int $studentId): array
     {
         $db = db_connect();
         $student = $db->table('students')
@@ -914,6 +914,29 @@ abstract class PortalController extends BaseController
             }
         }
 
+        return $profile;
+    }
+
+    protected function instructorProfile(int $instructorId): array
+    {
+        $db = db_connect();
+        $instructor = $db->table('instructors')
+            ->where('instructor_id', $instructorId)
+            ->where('deleted_at', null)
+            ->get()
+            ->getRowArray();
+        if ($instructor === null) {
+            return [];
+        }
+
+        $profile = $instructor;
+        $profile['name'] = trim(implode(' ', array_filter([
+            $instructor['first_name'] ?? '',
+            $instructor['middle_name'] ?? '',
+            $instructor['last_name'] ?? '',
+            $instructor['extension_name'] ?? '',
+        ])));
+        $profile['assignments'] = $this->facultyAssignments($instructorId);
         return $profile;
     }
 
@@ -1200,7 +1223,7 @@ abstract class PortalController extends BaseController
      *
      * @return array<string, mixed>
      */
-    private function dashboardViewData(string $role, string $page, string $title): array
+    protected function dashboardViewData(string $role, string $page, string $title): array
     {
         return [
             'role' => $role,

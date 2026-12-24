@@ -39,3 +39,5 @@ Suggestions:
 [checked] Add audit logs and export controls for deleted-record restores and authentication changes.
 [checked] Fix deleted-record restore rollback/account reactivation and log login lockout security events.
 [checked] Store the previous authentication password hash and add individual audit-log password rollback actions.
+[checked] instead of students information on it's dashboard makee a student's profile with their information in there and it's accessable though their name on topleft of navbar, the same thing for instructor.
+[checked] Make a manual of this project for the one who will set this up, Admin, Instructor, and Student. Create that in Manual.md. Admin, Instructor, and Student manual specifically have pages per instruction to for visual I'll be providing that on doc file what I need you to do is if an image is requared add a [picture of] indication of what I should add, of course it's a page related to this project.
