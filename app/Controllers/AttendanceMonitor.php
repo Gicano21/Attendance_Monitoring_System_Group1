@@ -19,7 +19,10 @@ class AttendanceMonitor extends BaseController
             ]);
         }
 
-        $providedToken = (string) $this->request->getGet('token');
+        $authorization = trim($this->request->getHeaderLine('Authorization'));
+        $providedToken = preg_match('/^Bearer\s+(.+)$/i', $authorization, $matches) === 1
+            ? trim($matches[1])
+            : '';
         if ($providedToken === '' || !hash_equals($expectedToken, $providedToken)) {
             return $this->response->setStatusCode(403)->setJSON([
                 'success' => false,

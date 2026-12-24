@@ -91,13 +91,22 @@ The existing CLI command remains available for a host scheduler. It checks every
 php spark attendance:auto-close
 ```
 
-For a URL-only scheduler, the app also provides a protected endpoint at `/tasks/attendance-monitor`. Set a long random `ATTENDANCE_CRON_TOKEN` in the server's protected `.env` file, then schedule this HTTPS URL once per minute in the ProFreeHost Cron Jobs panel:
+For a URL-only scheduler, the app also provides a protected endpoint at `/tasks/attendance-monitor`. Set a long random `ATTENDANCE_CRON_TOKEN` in the server's protected `.env` file, then configure the scheduler to send it in the `Authorization` header once per minute:
 
 ```text
-https://YOUR-DOMAIN/tasks/attendance-monitor?token=YOUR-RANDOM-TOKEN
+URL: https://YOUR-DOMAIN/tasks/attendance-monitor
+Header: Authorization: Bearer YOUR-RANDOM-TOKEN
 ```
 
-Each request checks active schedules only if a scan is due and returns the number of time-ins recorded; it does not hold a web request open for 55 seconds. The token must not be committed or shared. This endpoint and normal website visits share the same one-minute throttle and process lock. ProFreeHost Cron Jobs may be hidden or disabled on free accounts and external cron-service requests may be blocked by its anti-bot system; this endpoint does not bypass those restrictions. If the account cannot run scheduled requests, the traffic-triggered check above is the available workaround, with the limitation that it only runs when the site receives a request. The CLI monitor still checks every five seconds for 55 seconds when run directly.
+For example, an external scheduler or shell cron can issue:
+
+```sh
+curl --fail --silent --show-error \
+  --header "Authorization: Bearer YOUR-RANDOM-TOKEN" \
+  https://YOUR-DOMAIN/tasks/attendance-monitor
+```
+
+Keep the token out of URLs, command-history exports, logs, screenshots, and shared scheduler configurations. Rotate it if it may have been exposed. Each request checks active schedules only if a scan is due and returns the number of time-ins recorded; it does not hold a web request open for 55 seconds. This endpoint and normal website visits share the same one-minute throttle and process lock. ProFreeHost Cron Jobs may be hidden or disabled on free accounts and external cron-service requests may be blocked by its anti-bot system; this endpoint does not bypass those restrictions. If the account cannot run scheduled requests, the traffic-triggered check above is the available workaround, with the limitation that it only runs when the site receives a request. The CLI monitor still checks every five seconds for 55 seconds when run directly.
 
 ## Validation
 
