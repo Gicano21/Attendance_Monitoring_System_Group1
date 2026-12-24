@@ -49,6 +49,7 @@ if ($authUser !== null) {
             <a href="<?= site_url('student/attendance') ?>">Show Attendance</a>
             <a href="<?= site_url('student/change-authentication') ?>">Change Authentication</a>
         <?php endif ?>
+        <a class="nav-signout" href="<?= site_url('logout') ?>">Sign out</a>
     </nav>
     </div>
 <?php endif ?>
